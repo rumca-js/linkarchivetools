@@ -282,8 +282,8 @@ class DataExport(Base):
     export_data: Mapped[str] = mapped_column(String(1000))
     local_path: Mapped[str] = mapped_column(String(1000))
     remote_path: Mapped[str] = mapped_column(String(1000))
-    credentials_id: Mapped[int]
-    user_id: Mapped[int]
+    credentials_id: Mapped[Optional[int]] = mapped_column()
+    user_id: Mapped[Optional[int]]
     export_time = mapped_column(Time(), nullable=True)
 
     export_entries: Mapped[bool] = mapped_column(server_default="true")
