@@ -284,6 +284,7 @@ class DataExport(Base):
     remote_path: Mapped[str] = mapped_column(String(1000))
     credentials_id: Mapped[int]
     user_id: Mapped[int]
+    export_time = mapped_column(Time(), nullable=True)
 
     export_entries: Mapped[bool] = mapped_column(server_default="true")
     export_entries_bookmarks: Mapped[bool] = mapped_column(server_default="false")
