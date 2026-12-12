@@ -8,6 +8,7 @@
  - remove job? - to remove not bookmarks, not permanents, not votes
  - models/definitions.py - need age classification for scenario without user
  - unit tests should clean up test files (no stray databases)
+ - check if classes in /home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model should be upated judging from the use of table in  linkguerilla /home/hunter/WorkDir/git/linkguerilla
 
 - verify if definitions.py is missing fields, or if any is redundant
 
