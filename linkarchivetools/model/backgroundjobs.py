@@ -1,10 +1,14 @@
 from datetime import datetime
-from sqlalchemy import and_
 import json
-from .basetable import BaseTable
+from sqlalchemy import select
+
+from .definitions import BackgroundJob
+from .ormservice import OrmService
 
 
-class BackgroundJobService(BaseTable):
+class BackgroundJobService(OrmService):
+    model_class = BackgroundJob
+
     JOB_PROCESS_SOURCE = "process-source"
     JOB_LINK_ADD = "link-add"
     JOB_LINK_SAVE = "link-save"
@@ -41,50 +45,37 @@ class BackgroundJobService(BaseTable):
     JOB_REFRESH = "refresh"
     JOB_WORKER_RESTART = "worker-restart"
 
-    def __init__(self, connection):
-        self.connection = connection
-        self.set_table("backgroundjob")
-        self.table = self.get_reflected_table("backgroundjob")
-
     def create_single_job(self, job_name, subject="", args="", user=None, cfg=None):
 
         args_text = args
         if args_text == "" and cfg:
             args_text = json.dumps(cfg)
 
-        is_job = self.is_job(job_name=job_name, subject=subject)
-        if not is_job:
-            json_data = {}
-            json_data["job"] = job_name
-            json_data["task"] = ""
-            json_data["subject"] = subject
-            json_data["args"] = args_text
-            json_data["priority"] = 1
-            json_data["errors"] = 0
-            json_data["enabled"] = True
-            json_data["date_created"] = datetime.now()
-            json_data["user_id"] = 0
+        if self.is_job(job_name=job_name, subject=subject):
+            return None
 
-            return self.table.insert_json_data(json_data)
+        job = BackgroundJob(
+            job=job_name,
+            task="",
+            subject=subject,
+            args=args_text,
+            priority=1,
+            errors=0,
+            enabled=True,
+            date_created=datetime.now(),
+            user_id=getattr(user, "id", 0) if user is not None else 0,
+        )
+        self.session.add(job)
+        self._finish_write()
+        return job.id
 
     def is_job(self, job_name, subject=None):
-        table = self.table.get_table()
-
+        statement = select(BackgroundJob.id).where(BackgroundJob.job == job_name)
         if subject:
-            conditions = and_(table.c.job==job_name, table.c.subject==subject)
-        else:
-            conditions = and_(table.c.job==job_name)
+            statement = statement.where(BackgroundJob.subject == subject)
+        return self.session.scalar(statement.limit(1)) is not None
 
-        jobs = self.table.get_where_ex(conditions=conditions)
-        for job in jobs:
-            return True
-
-        return False
-
-    def get(self, id):
-        return self.table.get(id=id)
-
-    def get_cfg(id, self):
+    def get_cfg(self, id):
         job = self.get(id)
         if job:
             cfg = {}

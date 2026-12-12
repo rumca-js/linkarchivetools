@@ -23,7 +23,7 @@ Provides classes and functions for link management programs.
   - model/ - SQLAlchemy declarative models and table controllers
     - definitions.py - declarative database schema mapping
     - basetable.py - base controller class for table interactions
-    - dbconnection.py - engine, connection, and session lifecycle manager
+    - dbconnection.py - engine, connection, and session lifecycle manager (depricated, obsolete)
     - serializers.py - JSON and RSS channel/atom XML serialization
     - entries.py - link data query and persistence controller
     - sources.py - source repository controller

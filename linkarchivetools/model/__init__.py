@@ -3,6 +3,7 @@ Provides controllers for tables. Some business logic
 """
 
 from .dbconnection import *
+from .ormservice import OrmService
 from .entries import *
 from .sources import *
 from .applogging import *

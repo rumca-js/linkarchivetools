@@ -3,11 +3,15 @@ TODO remove hardcoded values
 """
 import traceback
 from datetime import datetime
-from .basetable import BaseTable
+from sqlalchemy import select
+
+from .ormservice import OrmService
 from .definitions import AppLogging
 
 
-class AppLoggingService(BaseTable):
+class AppLoggingService(OrmService):
+    model_class = AppLogging
+
     DEBUG = 10
     INFO = 20
     WARNING = 30
@@ -15,24 +19,20 @@ class AppLoggingService(BaseTable):
     CRITICAL = 50
     NOTIFICATION = 60
 
-    def __init__(self, connection):
-        self.connection = connection
-        self.set_table("applogging")
-        self.table = self.get_reflected_table("applogging")
-
     def create_entry(self, info_text, detail_text="", level=INFO, stack=False):
         if len(info_text) > 1900:
             info_text = info_text[:1900]
         if len(detail_text) > 2900:
             detail_text = detail_text[:2900]
 
-        json_data = {}
-        json_data["info_text"] = info_text
-        json_data["detail_text"] = detail_text
-        json_data["level"] = level
-        json_data["date"] = datetime.now()
-
-        self.table.insert_json_data(json_data)
+        entry = AppLogging(
+            info_text=info_text,
+            detail_text=detail_text,
+            level=level,
+            date=datetime.now(),
+        )
+        self.session.add(entry)
+        self._finish_write()
 
         self.cleanup_overflow()
 
@@ -40,15 +40,21 @@ class AppLoggingService(BaseTable):
         """
         Cleans up
         """
-        count_elements = self.table.count()
+        count_elements = self.count()
 
-        if count_elements > AppLogging.get_max_log_entries():
-            diff = count_elements - AppLogging.get_max_log_entries()
+        if count_elements > self.get_max_log_entries():
+            diff = count_elements - self.get_max_log_entries()
 
-            rows = self.table.get_where(order_by=[self.table.c.date.asc()], limit=diff)
-            for row in rows:
-                self.table.delete(id=row.id)
+            oldest_entries = self.session.scalars(
+                select(AppLogging)
+                .order_by(AppLogging.date.asc(), AppLogging.id.asc())
+                .limit(diff)
+            )
+            for entry in oldest_entries:
+                self.session.delete(entry)
+            self._finish_write()
 
+    @staticmethod
     def get_max_log_entries():
         return 2000
 
@@ -56,17 +62,17 @@ class AppLoggingService(BaseTable):
         print(info_text)
 
     def info(self, info_text, detail_text="", stack=False):
-        self.create_entry(info_text, detail_text=detail_text, level=AppLogging.INFO, stack=stack)
+        self.create_entry(info_text, detail_text=detail_text, level=self.INFO, stack=stack)
 
     def warning(self, info_text, detail_text="", stack=False):
-        self.create_entry(info_text, detail_text=detail_text, level=AppLogging.WARNING, stack=stack)
+        self.create_entry(info_text, detail_text=detail_text, level=self.WARNING, stack=stack)
 
     def error(self, info_text, detail_text="", stack=False):
         print("Error: " + info_text)
-        self.create_entry(info_text, detail_text=detail_text, level=AppLogging.ERROR, stack=stack)
+        self.create_entry(info_text, detail_text=detail_text, level=self.ERROR, stack=stack)
 
     def notify(self, info_text, detail_text="", stack=False):
-        self.create_entry(info_text, detail_text=detail_text, level=AppLogging.NOTIFICATION, stack=stack)
+        self.create_entry(info_text, detail_text=detail_text, level=self.NOTIFICATION, stack=stack)
 
     def exc(self, exception_object, info_text="", detail_text="", stack=False):
 
@@ -85,4 +91,4 @@ class AppLoggingService(BaseTable):
         info_text = info_text + "\n" + str(exception_object)
         detail_text = error_text + "\n" + stack_string
 
-        self.create_entry(info_text, detail_text=detail_text, level=AppLogging.ERROR, stack=stack)
+        self.create_entry(info_text, detail_text=detail_text, level=self.ERROR, stack=stack)
