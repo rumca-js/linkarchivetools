@@ -740,8 +740,6 @@ class ReflectedConfigurationEntry(ReflectedGenericTable):
         json_data["entry_update_download_audio"] = False
         json_data["entry_update_download_video"] = False
 
-        json_data["entry_update_via_internet"] = False
-        json_data["log_remove_entries"] = False
         json_data["auto_create_sources"] = False
         json_data["default_source_state"] = False
 

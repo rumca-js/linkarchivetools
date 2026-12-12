@@ -157,7 +157,7 @@ class DbUpdateTest(DbTestCase):
         #self.assertGreater(input_browser_count, 0)
         self.assertGreater(input_userconfig_count, 0)
 
-        input_compactedtags_count = self.get_row_count("input.db", "compactedtags")
+        input_compactedtags_count = self.get_row_count("input.db", "entrycompactedtags")
         input_searchview_count = self.get_row_count("input.db", "searchview")
 
         self.assertGreater(input_compactedtags_count, 0)
@@ -172,7 +172,7 @@ class DbUpdateTest(DbTestCase):
         self.assertEqual(self.get_row_count("input.db", "userconfig"), 0)
 
         self.assertEqual(
-            self.get_row_count("input.db", "compactedtags"),
+            self.get_row_count("input.db", "entrycompactedtags"),
             input_compactedtags_count,
         )
         self.assertEqual(
@@ -201,7 +201,7 @@ class DbUpdateTest(DbTestCase):
         #self.assertGreater(input_browser_count, 0)
         self.assertGreater(input_userconfig_count, 0)
 
-        input_compactedtags_count = self.get_row_count("input.db", "compactedtags")
+        input_compactedtags_count = self.get_row_count("input.db", "entrycompactedtags")
         input_searchview_count = self.get_row_count("input.db", "searchview")
 
         self.assertGreater(input_compactedtags_count, 0)
@@ -216,7 +216,7 @@ class DbUpdateTest(DbTestCase):
         self.assertTrue(self.get_row_count("input.db", "userconfig") > 0)
 
         self.assertEqual(
-            self.get_row_count("input.db", "compactedtags"),
+            self.get_row_count("input.db", "entrycompactedtags"),
             input_compactedtags_count,
         )
         self.assertEqual(
@@ -245,7 +245,7 @@ class DbUpdateTest(DbTestCase):
         #self.assertGreater(input_browser_count, 0)
         self.assertGreater(input_userconfig_count, 0)
 
-        input_compactedtags_count = self.get_row_count("input.db", "compactedtags")
+        input_compactedtags_count = self.get_row_count("input.db", "entrycompactedtags")
         input_searchview_count = self.get_row_count("input.db", "searchview")
 
         self.assertGreater(input_compactedtags_count, 0)
@@ -259,7 +259,7 @@ class DbUpdateTest(DbTestCase):
         self.assertTrue(self.get_row_count("input.db", "userconfig") > 0)
 
         self.assertEqual(
-            self.get_row_count("input.db", "compactedtags"),
+            self.get_row_count("input.db", "entrycompactedtags"),
             input_compactedtags_count,
         )
         self.assertEqual(
