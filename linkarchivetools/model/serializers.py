@@ -9,6 +9,7 @@ def social_data_to_json(social_data):
     json_entry["thumbs_up"] = social_data.thumbs_up
     json_entry["thumbs_down"] = social_data.thumbs_down
     json_entry["view_count"] = social_data.view_count
+    json_entry["rating"] = social_data.rating
     json_entry["stars"] = social_data.stars
     json_entry["followers_count"] = social_data.followers_count
     json_entry["upvote_diff"] = social_data.upvote_diff
@@ -41,6 +42,7 @@ def entry_to_json(entry, with_id=False, source=None, social_data=None, tags=None
     json_entry["page_rating"] = entry.page_rating
     json_entry["age"] = entry.age
     json_entry["status_code"] = entry.status_code
+    json_entry["manual_status_code"] = entry.manual_status_code
     json_entry["thumbnail"] = entry.thumbnail
 
     json_entry["source_title"] = ""
@@ -58,7 +60,7 @@ def entry_to_json(entry, with_id=False, source=None, social_data=None, tags=None
     json_entry["backgroundcolor"] = None
     json_entry["alpha"] = 1.0
 
-    if tags:
+    if tags is not None:
         json_entry["tags"] = tags
 
     #json_entry["status_code_str"] = status_code_to_text(entry.status_code)

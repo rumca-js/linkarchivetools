@@ -285,6 +285,7 @@ class DataExport(Base):
     credentials_id: Mapped[Optional[int]] = mapped_column()
     user_id: Mapped[Optional[int]]
     export_time = mapped_column(Time(), nullable=True)
+    auto_export: Mapped[bool] = mapped_column(server_default="false")
 
     export_entries: Mapped[bool] = mapped_column(server_default="true")
     export_entries_bookmarks: Mapped[bool] = mapped_column(server_default="false")

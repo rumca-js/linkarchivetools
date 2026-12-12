@@ -1,6 +1,13 @@
+ - after task is done move it to "DONE" section
+
 # Project Backlog and Architectural TODOs
 
 ## Architectural Refactoring
+ - DB2JSON - provide export daily, yearly, notime (for bookmarks, news)
+ - how can we speed up unit tests?
+ - remove job? - to remove not bookmarks, not permanents, not votes
+ - models/definitions.py - need age classification for scenario without user
+ - unit tests should clean up test files (no stray databases)
 
 - verify if definitions.py is missing fields, or if any is redundant
 
@@ -18,3 +25,6 @@
 
 - Table grouping unification:
   - Reconcile table categories in tableconfig.py to align backup sets, dynamic sets, and truncation routines
+
+# DONE
+-

@@ -11,6 +11,7 @@ from pathlib import Path
 import argparse
 
 from sqlalchemy import create_engine
+from .model.serializers import entry_to_json
 from .utils.reflected import (
     ReflectedSocialData,
     ReflectedUserTags,
@@ -82,55 +83,18 @@ class Db2JSON(object):
             self.handle = open(file_path, "w")
 
     def get_entry_json_data(self, entry):
-        date_published = entry.date_published
-        if date_published:
-            date_published = date_published.isoformat()
-
-        date_dead_since = entry.date_dead_since
-        if date_dead_since:
-            date_dead_since = date_dead_since.isoformat()
-
-        row = {
-            "link": entry.link,
-            "description": entry.description,
-            "author": entry.author,
-            "album": entry.album,
-            "bookmarked": entry.bookmarked,
-            "date_dead_since": date_dead_since,
-            "date_published": date_published,
-            "language": entry.language,
-            "manual_status_code": entry.manual_status_code,
-            "page_rating": entry.page_rating,
-            "page_rating_contents": entry.page_rating_contents,
-            "page_rating_votes": entry.page_rating_votes,
-            "page_rating_visits": entry.page_rating_visits,
-            "permanent": entry.permanent,
-            "source_url": entry.source_url,
-            "status_code": entry.status_code,
-            "thumbnail": entry.thumbnail,
-            "title": entry.title,
-            "age": entry.age,
-            "id": entry.id,
-        }
-
         social_table = ReflectedSocialData(self.engine, self.connection)
         social_data = social_table.get(entry.id)
-        if social_data:
-            row.setdefault("thumbs_up", social_data.thumbs_up)
-            row.setdefault("thumbs_down", social_data.thumbs_down)
-            row.setdefault("view_count", social_data.view_count)
-            row.setdefault("rating", social_data.rating)
-            row.setdefault("upvote_ratio", social_data.upvote_ratio)
-            row.setdefault("upvote_diff", social_data.upvote_diff)
-            row.setdefault("upvote_view_ratio", social_data.upvote_view_ratio)
-            row.setdefault("stars", social_data.stars)
-            row.setdefault("followers_count", social_data.followers_count)
 
         tags_table = ReflectedUserTags(self.engine, self.connection)
         tags = tags_table.get_tags(entry.id)
-        row["tags"] = tags
 
-        return row
+        return entry_to_json(
+            entry,
+            with_id=True,
+            social_data=social_data,
+            tags=tags,
+        )
 
     def get_file_path(self):
         filename = "{}_{}.json".format(self.format, str(self.file_index))
