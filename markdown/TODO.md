@@ -18,9 +18,6 @@
   - Refactored model operations should utilize consistent declarative mappings rather than mixed reflection
 
 - Share business/domain services with linkguerilla:
-  - [ ] Define the public service API that linkguerilla will consume; keep `model/definitions.py` as the canonical schema and make service methods operate on its mapped classes.
-  - [ ] Add an ORM service/repository base that accepts a caller-owned SQLAlchemy `Session`; leave the current reflection-based `BaseTable` available during migration.
-  - [ ] Migrate a small set of services first (`AppLoggingService`, `BackgroundJobService`, and `BlockEntryService`), preserving their public methods where practical.
   - [ ] Migrate the remaining services in dependency-aware groups, handling multi-table operations and transaction boundaries explicitly.
   - [ ] Update linkguerilla to use the shared linkarchivetools services instead of implementing duplicate business/domain operations; retain direct mapped-class use where it is appropriate for application-specific queries.
   - [ ] Document service/session ownership and supported APIs, and verify linkguerilla integration before deprecating its old service or connection paths.
@@ -37,4 +34,6 @@
   - Reconcile table categories in tableconfig.py to align backup sets, dynamic sets, and truncation routines
 
 # DONE
--
+  - [x] Define the public service API that linkguerilla will consume; keep `model/definitions.py` as the canonical schema and make service methods operate on its mapped classes.
+  - [x] Add an ORM service/repository base that accepts a caller-owned SQLAlchemy `Session`; leave the current reflection-based `BaseTable` available during migration.
+  - [x] Migrate a small set of services first (`AppLoggingService`, `BackgroundJobService`, and `BlockEntryService`), preserving their public methods where practical.
