@@ -9,6 +9,7 @@
  - models/definitions.py - need age classification for scenario without user
  - unit tests should clean up test files (no stray databases)
  - check if classes in /home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model should be upated judging from the use of table in  linkguerilla /home/hunter/WorkDir/git/linkguerilla
+ - move fields from ConfigurationEntry to UserConfig
 
 - verify if definitions.py is missing fields, or if any is redundant
 

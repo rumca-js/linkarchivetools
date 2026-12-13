@@ -135,6 +135,8 @@ class Browser(Base):
 class ConfigurationEntry(Base):
     """
     use_internal_scripts - if HTML software, do not use 'remote' scripts, jquery, etc.
+    depricate UI elements.
+    Use UserConfig for UI
     """
     __tablename__ = "configurationentry"
 
@@ -235,6 +237,9 @@ class ConfigurationEntry(Base):
     vote_max: Mapped[int] = mapped_column(server_default="-100")
     number_of_comments_per_day: Mapped[int] = mapped_column(server_default="-100")
 
+    debug_mode: Mapped[bool] = mapped_column(server_default="false")
+
+    # depricated below. use UserConfig
     time_zone: Mapped[int] = mapped_column(server_default="-100")
     display_style: Mapped[str] = mapped_column(String(100), server_default="")
 
@@ -256,7 +261,6 @@ class ConfigurationEntry(Base):
     entries_visit_alpha: Mapped[float] = mapped_column(server_default="0.6")
     entries_dead_alpha: Mapped[float] = mapped_column(server_default="0.6")
 
-    debug_mode: Mapped[bool] = mapped_column(server_default="false")
 
 
 class Credentials(Base):
