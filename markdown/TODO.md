@@ -3,18 +3,17 @@
 # Project Backlog and Architectural TODOs
 
 ## Architectural Refactoring
- - move fields from ConfigurationEntry to UserConfig
  - remove job? - to remove not bookmarks, not permanents, not votes
 
  - DB2JSON - provide export daily, yearly, notime (for bookmarks, news)
  - how can we speed up unit tests?
- - models/definitions.py - need age classification for scenario without user
  - unit tests should clean up test files (no stray databases)
  - check if classes in /home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model should be upated judging from the use of table in  linkguerilla /home/hunter/WorkDir/git/linkguerilla
 
 - verify if definitions.py is missing fields, or if any is redundant
 
-- perform code analysis of each conversion classes
+- perform code analysis of each conversion classes (check against linkguerilla)
+- 
 - Consolidate business logic:
   - Resolve division between linkarchivetools/model/ controllers and linkarchivetools/utils/reflected.py
   - Refactored model operations should utilize consistent declarative mappings rather than mixed reflection
@@ -36,6 +35,8 @@
   - Reconcile table categories in tableconfig.py to align backup sets, dynamic sets, and truncation routines
 
 # DONE
+  - [x] move fields from ConfigurationEntry to UserConfig
+  - [x] models/definitions.py - age classification is in UserConfig
   - [x] Define the public service API that linkguerilla will consume; keep `model/definitions.py` as the canonical schema and make service methods operate on its mapped classes.
   - [x] Add an ORM service/repository base that accepts a caller-owned SQLAlchemy `Session`; leave the current reflection-based `BaseTable` available during migration.
   - [x] Migrate a small set of services first (`AppLoggingService`, `BackgroundJobService`, and `BlockEntryService`), preserving their public methods where practical.
