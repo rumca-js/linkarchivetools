@@ -1,37 +1,41 @@
-import json
-from pathlib import Path
-from datetime import datetime, timedelta
+from datetime import datetime
+from sqlalchemy import delete as sa_delete, select
 
-from .basetable import BaseTable
+from .definitions import LinkDataModel, SocialData
+from .ormservice import OrmService
 
 
-class SocialDataService(BaseTable):
-    def __init__(self, connection):
-        self.connection = connection
-        self.set_table("socialdata")
+class SocialDataService(OrmService):
+    model_class = SocialData
 
     def get(self, entry_id):
-        social_datas = self.get_table().get_where({"entry_id" : entry_id})
-        for social_data in social_datas:
-            return social_data
+        return self.session.scalar(
+            select(SocialData).where(SocialData.entry_id == entry_id).limit(1)
+        )
 
     def add(self, entry_id, social_data):
         existing_social_data = self.get(entry_id)
 
+        data = dict(social_data)
+        data["entry_id"] = entry_id
+        data["date_updated"] = datetime.now()
+
+        if not self.is_valid(data):
+            return None
+
+        allowed_columns = {col.key for col in SocialData.__table__.columns} - {"id"}
+        filtered = {k: v for k, v in data.items() if k in allowed_columns}
+
         if existing_social_data:
-            social_data["id"] = existing_social_data.id
-
-        social_data["entry_id"] = entry_id
-        social_data["date_updated"] = datetime.now()
-
-        valid = self.is_valid(social_data)
-        if not valid:
-            return
-
-        if existing_social_data:
-            self.get_table().update_json_data(id=existing_social_data.id, json_data=social_data)
+            for key, value in filtered.items():
+                setattr(existing_social_data, key, value)
+            self._finish_write()
+            return existing_social_data.id
         else:
-            self.get_table().insert_json_data(json_data=social_data)
+            instance = SocialData(**filtered)
+            self.session.add(instance)
+            self._finish_write()
+            return instance.id
 
     def is_valid(self, social_data_json):
         valid = False
@@ -41,12 +45,17 @@ class SocialDataService(BaseTable):
         return valid
 
     def delete(self, entry_id):
-        self.get_table().delete_where({"entry_id" : entry_id})
+        self.session.execute(
+            sa_delete(SocialData).where(SocialData.entry_id == entry_id)
+        )
+        self._finish_write()
 
     def cleanup(self):
-        social_data_container = self.get_table().get_where({})
-        # TODO  cannot import entries
-        #for social_data in social_data_container:
-        #    entry = Entries.get(id=social_data.entry_id)
-        #    if not entry:
-        #        self.connection.socialdata.delete(id=social_data.id)
+        social_datas = list(self.session.scalars(select(SocialData)))
+        for social_data in social_datas:
+            if (
+                social_data.entry_id is None
+                or self.session.get(LinkDataModel, social_data.entry_id) is None
+            ):
+                self.session.delete(social_data)
+        self._finish_write()

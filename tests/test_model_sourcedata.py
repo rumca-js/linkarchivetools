@@ -141,9 +141,9 @@ class SourceDataTest(DbTestCase):
 
         self.assertEqual(sc_controller.count(), 1)
 
-        json_data = {}
-        json_data["date_fetched"] = datetime.now() - timedelta(seconds=7200)
-        sc_controller.get_table().update_json_data(id=data_id, json_data=json_data)
+        data = sc_controller.get(data_id)
+        data.date_fetched = datetime.now() - timedelta(seconds=7200)
+        sc_controller._finish_write()
 
         # call tested function
         self.assertTrue(sc_controller.is_update_needed(source))
@@ -175,10 +175,10 @@ class SourceDataTest(DbTestCase):
 
         self.assertEqual(sc_controller.count(), 1)
 
-        json_data = {}
-        json_data["date_fetched"] = datetime.now() - timedelta(seconds=1800)
-        json_data["date_successful_fetch"] = datetime.now() - timedelta(seconds=1800)
-        sc_controller.get_table().update_json_data(id=data_id, json_data=json_data)
+        data = sc_controller.get(data_id)
+        data.date_fetched = datetime.now() - timedelta(seconds=1800)
+        data.date_successful_fetch = datetime.now() - timedelta(seconds=1800)
+        sc_controller._finish_write()
 
         # call tested function
         self.assertFalse(sc_controller.is_update_needed(source))
@@ -210,10 +210,10 @@ class SourceDataTest(DbTestCase):
 
         self.assertEqual(sc_controller.count(), 1)
 
-        json_data = {}
-        json_data["date_fetched"] = datetime.now() - timedelta(seconds=1800)
-        json_data["date_successful_fetch"] = None
-        sc_controller.get_table().update_json_data(id=data_id, json_data=json_data)
+        data = sc_controller.get(data_id)
+        data.date_fetched = datetime.now() - timedelta(seconds=1800)
+        data.date_successful_fetch = None
+        sc_controller._finish_write()
 
         # call tested function
         self.assertTrue(sc_controller.is_update_needed(source))

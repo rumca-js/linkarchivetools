@@ -1,28 +1,31 @@
-import json
-from pathlib import Path
 from datetime import datetime, timedelta
-from .basetable import BaseTable
+from sqlalchemy import delete as sa_delete, select
+
+from .definitions import SourceOperationalData, SourcesTable
+from .ormservice import OrmService
 
 
-class SourceDataService(BaseTable):
-    def __init__(self, connection, default_fetch_period_s=3600):
-        self.connection = connection
-        self.set_table("sourceoperationaldata")
+class SourceDataService(OrmService):
+    model_class = SourceOperationalData
+
+    def __init__(self, session=None, *, connection=None, default_fetch_period_s=3600):
+        super().__init__(session=session, connection=connection)
         self.default_fetch_period_s = default_fetch_period_s
 
     def get_source_data(self, source):
-        op_datas = self.get_table().get_where({"source_id" : source.id})
-        for op_data in op_datas:
-            return op_data
+        return self.session.scalar(
+            select(SourceOperationalData)
+            .where(SourceOperationalData.source_id == source.id)
+            .limit(1)
+        )
 
-    def mark_read(self, source, url_obj = None):
+    def mark_read(self, source, url_obj=None):
         op_data = self.get_source_data(source)
 
         new_data = {}
         new_data["date_fetched"] = datetime.now()
         new_data["source_id"] = source.id
         new_data["number_of_entries"] = 0
-
         new_data["import_seconds"] = 0
 
         if url_obj:
@@ -32,18 +35,21 @@ class SourceDataService(BaseTable):
                 new_data["page_hash"] = url_obj.get_hash()
                 new_data["body_hash"] = url_obj.get_body_hash()
                 new_data["number_of_entries"] = len(url_obj.get_entries())
-
-        if url_obj:
-            response = url_obj.get_response()
-            if response.is_valid():
-                new_data["consecutive_errors"] = 0
-                new_data["date_successful_fetch"] = datetime.now()
+                if response.is_valid():
+                    new_data["consecutive_errors"] = 0
+                    new_data["date_successful_fetch"] = datetime.now()
 
         try:
             if op_data:
-                return self.get_table().update_json_data(id=op_data.id, json_data=new_data)
+                for key, value in new_data.items():
+                    setattr(op_data, key, value)
+                self._finish_write()
+                return op_data.id
             else:
-                return self.get_table().insert_json_data(json_data=new_data)
+                op_data = SourceOperationalData(**new_data)
+                self.session.add(op_data)
+                self._finish_write()
+                return op_data.id
         except Exception as E:
             E_str = str(E)
             print(f"Error for data {new_data} {E_str}")
@@ -52,9 +58,10 @@ class SourceDataService(BaseTable):
         op_data = self.get_source_data(source)
 
         if op_data:
-            new_data["page_hash"] = None
-            new_data["body_hash"] = None
-            return self.get_table().update_json_data(id=op_data.id, json_data=new_data)
+            op_data.page_hash = None
+            op_data.body_hash = None
+            self._finish_write()
+            return op_data.id
 
     def is_update_needed(self, source):
         """
@@ -80,7 +87,7 @@ class SourceDataService(BaseTable):
             if source.fetch_period and source.fetch_period > 0:
                 fetch_period_s = source.fetch_period
 
-            min10 = 10*60
+            min10 = 10 * 60
 
             diff_fetch = datetime.now() - date_fetched
             if fetch_period_s > min10 and diff_fetch.total_seconds() < min10:  # 10 minutes
@@ -97,42 +104,45 @@ class SourceDataService(BaseTable):
         return True
 
     def error(self, source):
-        errors = 0
-
         source_data = self.get_source_data(source)
-        if source_data:
-            errors = source_data.consecutive_errors
-
+        errors = (source_data.consecutive_errors or 0) if source_data else 0
         errors += 1
-        
-        new_data = {}
-        new_data["consecutive_errors"] = errors
 
         if source_data:
-            return self.get_table().update_json_data(id=source_data.id, json_data=new_data)
+            source_data.consecutive_errors = errors
+            self._finish_write()
+            return source_data.id
         else:
-            new_data["source_id"] = source.id
-            return self.get_table().insert_json_data(json_data=new_data)
+            source_data = SourceOperationalData(
+                source_id=source.id,
+                consecutive_errors=errors,
+            )
+            self.session.add(source_data)
+            self._finish_write()
+            return source_data.id
 
     def get_update_seconds(self, source):
         this_source_data = self.get_source_data(source)
-        if this_source_data:
-            date_fetched = this_source_data.date_fetched
-            diff = datetime.now() - date_fetched
+        if this_source_data and this_source_data.date_fetched is not None:
+            diff = datetime.now() - this_source_data.date_fetched
             return diff.total_seconds()
 
         return 0
 
     def delete(self, source):
-        self.get_table().delete_where({"source_id" : source.id})
+        self.session.execute(
+            sa_delete(SourceOperationalData).where(
+                SourceOperationalData.source_id == source.id
+            )
+        )
+        self._finish_write()
 
     def cleanup(self):
-        ids_to_remove = []
-        op_datas = self.get_table().get_where()
+        op_datas = list(self.session.scalars(select(SourceOperationalData)))
         for op_data in op_datas:
-            source = self.connection.sources_table.get(op_data.source_id)
-            if not source:
-                ids_to_remove.append(op_data.id)
-
-        for id in ids_to_remove:
-            self.get_table().delete(op_data.id)
+            if (
+                op_data.source_id is None
+                or self.session.get(SourcesTable, op_data.source_id) is None
+            ):
+                self.session.delete(op_data)
+        self._finish_write()
