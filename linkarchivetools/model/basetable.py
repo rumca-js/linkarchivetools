@@ -1,10 +1,19 @@
+import warnings
+
 from sqlalchemy import MetaData, Table
 from linkarchivetools.utils.reflected import (
     ReflectedGenericTable,
 )
 
 class BaseTable(object):
+    """Deprecated. Use ``OrmService`` with declared ORM models instead."""
+
     def __init__(self, connection, table_name=None):
+        warnings.warn(
+            "BaseTable is deprecated; use OrmService with declared ORM models instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         self.connection = connection
         self.table_name = table_name
 

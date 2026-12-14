@@ -1,3 +1,5 @@
+import warnings
+
 from sqlalchemy import create_engine
 from sqlalchemy import (
     text,
@@ -11,10 +13,14 @@ from linkarchivetools.tableconfig import get_tables
 
 
 class DbConnection(object):
-    """
-    Deprecated
-    """
+    """Deprecated. Use SQLAlchemy ``Engine`` and ``Session`` directly instead."""
+
     def __init__(self, db_file=None, engine=None, connection=None):
+        warnings.warn(
+            "DbConnection is deprecated; use SQLAlchemy Engine and Session directly instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         self.db_file = db_file
 
         if not engine:

@@ -11,11 +11,13 @@
   - [ ] Audit external consumers before removing `DbConnection` or any reflected service API; remove only in a planned breaking release if compatibility requires it.
 
 - **Consolidate business logic:**
-  - [ ] Mark `linkarchivetools/utils/reflected.py` as deprecated?
-  - [ ] Ensure refactored model operations utilize consistent declarative mappings rather than mixed reflection.
+  - [ ] Retain `linkarchivetools/utils/reflected.py` for schema-agnostic import/export/backup/update tools; remove `BaseTable` and `DbConnection` in a planned breaking release after external consumers migrate.
 
 - **Modernize database session management:**
-  - [ ] Replace `DbConnection` wrapper (which combines raw engine and connection instances) with a standard SQLAlchemy session factory pattern.
+  - [ ] Replace `DbConnection` wrapper with SQLAlchemy `Session` in package callers:
+    - `linkarchivetools/dbupdate.py` (`main`: `update_entries`, `update_sources`, `process_sources` — use `Session(update_controller.engine)` with `Entries(session=...)` / `Sources(session=...)` and `session.commit()`).
+    - `linkarchivetools/dbanalyzer.py` (`print_sources` — use `Session(self.engine)` with `Sources(session=...)` / `SourceDataService(session=...)`).
+  - [ ] Migrate `tests/dbtestcase.py`, `tests/test_dbupdate.py`, and `tests/test_model_*.py` from `DbConnection(...)` to `Session(engine)` once the `connection=` compatibility bridge is ready for removal.
 
 ## Database & Model Cleanup
 
@@ -44,3 +46,4 @@
 - [x] Migrate initial services (`AppLoggingService`, `BackgroundJobService`, `BlockEntryService`) to `OrmService`, preserving public methods where practical.
 - [x] Migrate remaining domain services (`Entries`, `Sources`, `EntryVotes`, `EntryTagsService`, `SourceDataService`, `CheckLaterService`, `SocialDataService`, `EntryRulesService`, `SearchViewService`, `UserConfigService`, `EntryTransitionHistoryService`, `EntryVisitHistoryService`) to `OrmService`.
 - [x] Migrate `ConfigurationEntryService` to `OrmService`.
+- [x] Mark `BaseTable` and `DbConnection` as deprecated.
