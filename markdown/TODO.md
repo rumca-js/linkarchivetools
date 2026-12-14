@@ -1,6 +1,8 @@
 > Note: After a task is done, move it to the `DONE` section.
 
 # Project Backlog and Architectural TODOs
+ - can we remove BaseTable, and DbConnection?
+ - can we have some code that enabled WAL mode, initializes table correctly?
 
 ## Service & ORM Migration
 
@@ -14,7 +16,6 @@
   - [ ] Retain `linkarchivetools/utils/reflected.py` for schema-agnostic import/export/backup/update tools; remove `BaseTable` and `DbConnection` in a planned breaking release after external consumers migrate.
 
 - **Modernize database session management:**
-  - [ ] Migrate `tests/test_model_*.py` from `DbConnection(...)` to `self.open_session(...)` / `Session(engine)` once the `connection=` compatibility bridge is ready for removal.
 
 ## Database & Model Cleanup
 
@@ -36,6 +37,7 @@
 
 # DONE
 
+- [x] Migrate `tests/test_model_*.py` from `DbConnection(...)` to `self.open_session(...)` / `Session(engine)` once the `connection=` compatibility bridge is ready for removal.
 - [x] Move fields from `ConfigurationEntry` to `UserConfig`.
 - [x] `model/definitions.py` — age classification is in `UserConfig`.
 - [x] Define the public service API that `linkguerilla` will consume; keep `model/definitions.py` as the canonical schema and make service methods operate on its mapped classes.
