@@ -142,6 +142,7 @@ class ConfigurationEntry(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     instance_title: Mapped[str] = mapped_column(String(500), server_default="")
+    instance_subtitle: Mapped[str] = mapped_column(String(500), server_default="")
     instance_description: Mapped[Optional[str]] = mapped_column(String(500), server_default="")
     instance_internet_location: Mapped[Optional[str]] = mapped_column(String(200))
     favicon_internet_url: Mapped[Optional[str]] = mapped_column(String(200))
@@ -216,6 +217,7 @@ class ConfigurationEntry(Base):
     days_to_check_std_entries: Mapped[int] = mapped_column(server_default="0")
     days_to_check_stale_entries: Mapped[int] = mapped_column(server_default="0")
     days_to_remove_social_data: Mapped[int] = mapped_column(server_default="0")
+    days_to_disable_source: Mapped[int] = mapped_column(server_default="0") # none by default
     number_of_update_entries: Mapped[int] = mapped_column(server_default="1") # depricated
     remove_unlisted_entries: Mapped[bool] = mapped_column(server_default="true") # remove source entries that are not any longer in feed
     allow_remove_permanent_entries: Mapped[bool] = mapped_column(server_default="false")
@@ -239,28 +241,28 @@ class ConfigurationEntry(Base):
 
     debug_mode: Mapped[bool] = mapped_column(server_default="false")
 
-    # depricated below. use UserConfig
-    time_zone: Mapped[int] = mapped_column(server_default="-100")
-    display_style: Mapped[str] = mapped_column(String(100), server_default="")
-
-    display_type: Mapped[str] = mapped_column(String(100), server_default="")
-    show_icons: Mapped[bool] = mapped_column(server_default="false")
-    entry_preview: Mapped[bool] = mapped_column(server_default="true")  # entry detail view playback
-    thumbnails_as_icons: Mapped[bool] = mapped_column(server_default="false")
-    small_icons: Mapped[bool] = mapped_column(server_default="false")
     local_icons: Mapped[bool] = mapped_column(server_default="false")
-    highlight_bookmarks: Mapped[bool] = mapped_column(server_default="false")
-    click_behavior_modal_window: Mapped[bool] = mapped_column(server_default="false")
-    entries_direct_links: Mapped[bool] = mapped_column(server_default="false")
-    links_per_page: Mapped[int] = mapped_column(server_default="100")
-    sources_per_page: Mapped[int] = mapped_column(server_default="100")
+
+    # not belong to users
     max_links_per_page: Mapped[int] = mapped_column(server_default="100")
     max_sources_per_page: Mapped[int] = mapped_column(server_default="100")
     max_number_of_related_links: Mapped[int] = mapped_column(server_default="100")
+    entry_preview: Mapped[bool] = mapped_column(server_default="true")  # entry detail view playback
 
+    # depricated below. use UserConfig
+    time_zone: Mapped[int] = mapped_column(server_default="-100")
+    display_style: Mapped[str] = mapped_column(String(100), server_default="")
+    display_type: Mapped[str] = mapped_column(String(100), server_default="")
+    show_icons: Mapped[bool] = mapped_column(server_default="false")
+    small_icons: Mapped[bool] = mapped_column(server_default="false")
+    thumbnails_as_icons: Mapped[bool] = mapped_column(server_default="false")
+    entries_direct_links: Mapped[bool] = mapped_column(server_default="false")
+    highlight_bookmarks: Mapped[bool] = mapped_column(server_default="false")
+    click_behavior_modal_window: Mapped[bool] = mapped_column(server_default="false")
+    links_per_page: Mapped[int] = mapped_column(server_default="100")
+    sources_per_page: Mapped[int] = mapped_column(server_default="100")
     entries_visit_alpha: Mapped[float] = mapped_column(server_default="0.6")
     entries_dead_alpha: Mapped[float] = mapped_column(server_default="0.6")
-
 
 
 class Credentials(Base):
@@ -636,11 +638,16 @@ class SystemOperation(Base):
 
 class UserConfig(Base):
     __tablename__ = "userconfig"
+
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     username: Mapped[str] = mapped_column(String(500))
     karma: Mapped[int] = mapped_column(server_default='0')
     birth_date = mapped_column(DateTime(timezone=True), nullable=True)
 
+    debug_mode: Mapped[bool] = mapped_column(server_default='false')
+    user_id: Mapped[Optional[int]]
+
+    time_zone: Mapped[int] = mapped_column(server_default="-100")
     display_style: Mapped[str] = mapped_column(server_default="")
     display_type: Mapped[str] = mapped_column(server_default="")
     show_icons: Mapped[bool] = mapped_column(server_default="false")
@@ -651,13 +658,13 @@ class UserConfig(Base):
     click_behavior_modal_window: Mapped[bool] = mapped_column(server_default="false")
     links_per_page: Mapped[int] = mapped_column(server_default='0')
     sources_per_page: Mapped[int] = mapped_column(server_default='0')
-
-    debug_mode: Mapped[bool] = mapped_column(server_default='false')
-    user_id: Mapped[Optional[int]]
+    entries_visit_alpha: Mapped[float] = mapped_column(server_default="0.6")
+    entries_dead_alpha: Mapped[float] = mapped_column(server_default="0.6")
 
 
 class User(Base):
     __tablename__ = "user"
+
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     username: Mapped[str] = mapped_column(String(500))
     password: Mapped[str] = mapped_column(String(500))

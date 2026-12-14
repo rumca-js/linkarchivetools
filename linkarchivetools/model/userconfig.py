@@ -1,63 +1,61 @@
 from datetime import datetime
+from sqlalchemy import select
 
-from .basetable import BaseTable
-from .entries import Entries
+from .definitions import User, UserConfig
+from .ormservice import OrmService
 
 
-class UserConfigService(BaseTable):
-    def __init__(self, connection):
-        self.connection = connection
-        self.set_table("userconfig")
+class UserConfigService(OrmService):
+    model_class = UserConfig
+
+    DEFAULT = "default"
 
     def get_user(self, user_id):
-        user_table = self.connection.get_table("user")
-        users = user_table.get_where({"id" : user_id})
-        for user in users:
-            return user
+        return self.session.get(User, user_id)
 
     def get_config(self, user_id):
-        for row in self.get_table().get_where({"user_id" : user_id}):
-            return row
+        return self.session.scalar(
+            select(UserConfig).where(UserConfig.user_id == user_id).limit(1)
+        )
 
     def add_config(self, user_id):
-        json_data = {}
-
         user = self.get_user(user_id)
         if not user:
-            return
+            return None
 
-        json_data["username"] = user.username
-        json_data["karma"] = 0
-        json_data["birth_date"] = None
-        json_data["display_style"] = ""
-        json_data["display_type"] = ""
-        json_data["show_icons"] = True
-        json_data["small_icons"] = False
-        json_data["thumbnails_as_icons"] = False
-        json_data["entries_direct_links"] = False
-        json_data["highlight_bookmarks"] = False
-        json_data["click_behavior_modal_window"] = False
-        json_data["links_per_page"] = 0
-        json_data["sources_per_page"] = 0
-        json_data["debug_mode"] = False
-        json_data["user_id"] = user_id
-
-        user_table = self.connection.get_table("userconfig")
-        return user_table.insert_json_data(json_data=json_data)
+        config = UserConfig(
+            username=user.username,
+            karma=0,
+            birth_date=None,
+            display_style="",
+            display_type="",
+            show_icons=True,
+            small_icons=False,
+            thumbnails_as_icons=False,
+            entries_direct_links=False,
+            highlight_bookmarks=False,
+            click_behavior_modal_window=False,
+            links_per_page=0,
+            sources_per_page=0,
+            debug_mode=False,
+            user_id=user_id,
+        )
+        self.session.add(config)
+        self._finish_write()
+        return config.id
 
     def add_user(self, username="testuser", password="testpassword"):
-        user_table = self.connection.get_table("user")
-
-        data = {
-                "username" : username,
-                "password" : password,
-                "first_name" : "",
-                "last_name" : "",
-                "email" : "testemail@test.com",
-                "is_superuser" : False,
-                "is_staff" : False,
-                "is_active" : True,
-                "date_joined" : datetime.now(),
-                }
-        id = user_table.insert_json_data(data)
-        return id
+        user = User(
+            username=username,
+            password=password,
+            first_name="",
+            last_name="",
+            email="testemail@test.com",
+            is_superuser=False,
+            is_staff=False,
+            is_active=True,
+            date_joined=datetime.now(),
+        )
+        self.session.add(user)
+        self._finish_write()
+        return user.id

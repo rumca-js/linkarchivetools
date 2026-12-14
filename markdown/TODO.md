@@ -3,18 +3,18 @@
 # Project Backlog and Architectural TODOs
 
 ## Architectural Refactoring
+ - move fields from ConfigurationEntry to UserConfig
+ - remove job? - to remove not bookmarks, not permanents, not votes
+
  - DB2JSON - provide export daily, yearly, notime (for bookmarks, news)
  - how can we speed up unit tests?
- - remove job? - to remove not bookmarks, not permanents, not votes
  - models/definitions.py - need age classification for scenario without user
  - unit tests should clean up test files (no stray databases)
  - check if classes in /home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model should be upated judging from the use of table in  linkguerilla /home/hunter/WorkDir/git/linkguerilla
- - move fields from ConfigurationEntry to UserConfig
 
 - verify if definitions.py is missing fields, or if any is redundant
 
 - perform code analysis of each conversion classes
-
 - Consolidate business logic:
   - Resolve division between linkarchivetools/model/ controllers and linkarchivetools/utils/reflected.py
   - Refactored model operations should utilize consistent declarative mappings rather than mixed reflection
