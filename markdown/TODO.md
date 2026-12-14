@@ -26,7 +26,7 @@
 ## Features & CLI
 
 - [ ] Remove job? — remove entries that are not bookmarks, not permanent, and have no votes.
-- [ ] `db2json`: provide export modes `daily`, `yearly`, and `notime` (for bookmarks and news).
+- [ ] `db2json`: provide export modes `daily`, `yearly`, and `notime` (for bookmarks and news) — check if `db2json.py` should use `DataExportService`.
 - [ ] Migrate root-level wrapper scripts (`backup.py`, `db2feeds.py`, `db2json.py`, `dbanalyzer.py`, `dbmerge.py`, `dbupdate.py`, `json2db.py`) to `pyproject.toml` CLI `console_scripts`.
 
 ## Testing
