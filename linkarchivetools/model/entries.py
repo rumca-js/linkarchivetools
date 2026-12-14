@@ -1,53 +1,61 @@
 from datetime import datetime
+from sqlalchemy import delete as sa_delete, select
 from webtoolkit import BaseUrl
 
+from .definitions import (
+    EntryCompactedTags,
+    EntryTransitionHistory,
+    EntryVisitHistory,
+    LinkDataModel,
+    ReadLater,
+    SourcesTable,
+)
+from .ormservice import OrmService
 from .socialdata import SocialDataService
-from .basetable import BaseTable
 
 
-class Entries(BaseTable):
+class Entries(OrmService):
+    model_class = LinkDataModel
+
     STATUS_UNDEFINED = 0
     STATUS_DEAD = 500
     STATUS_ACTIVE = 200
 
-    def __init__(self, connection):
-        self.connection = connection
-        self.set_table("linkdatamodel")
-
     def add(self, entry_json, source=None):
         if self.exists(link=entry_json["link"]):
-            return
+            return None
+
+        data = dict(entry_json)
 
         if source:
-            entry_json["source_url"] = source.url
-            entry_json["source_id"] = source.id
+            data["source_url"] = source.url
+            data["source_id"] = source.id
 
-        if "source" in entry_json:
-            del entry_json["source"]
-        if "feed_entry" in entry_json:
-            del entry_json["feed_entry"]
-        if "link_canonical" in entry_json:
-            del entry_json["link_canonical"]
-        if "tags" in entry_json:
-            del entry_json["tags"]
+        for key in ("source", "feed_entry", "link_canonical", "tags"):
+            data.pop(key, None)
 
-        entry_json["date_created"] = datetime.now()
+        data["date_created"] = datetime.now()
+
+        allowed_columns = {col.key for col in LinkDataModel.__table__.columns}
+        filtered = {k: v for k, v in data.items() if k in allowed_columns}
 
         try:
-            entry_id = self.get_table().insert_json_data(json_data=entry_json)
-            return entry_id
+            entry = LinkDataModel(**filtered)
+            self.session.add(entry)
+            self._finish_write()
+            return entry.id
         except Exception as E:
             print(E)
-            print(entry_json)
+            print(data)
             raise
 
     def update_all(self):
-        for entry in self.get_table().get_where():
+        for entry in self.session.scalars(select(LinkDataModel)):
             self.update(entry)
 
     def update(self, entry, url_obj=None):
         if url_obj is None:
-            url_obj = BaseUrl(url = entry.link)
+            url_obj = BaseUrl(url=entry.link)
 
         url_obj.get_response()
 
@@ -72,7 +80,12 @@ class Entries(BaseTable):
 
     def update_properties(self, entry, properties):
         try:
-            self.get_table().update_json_data(id=entry.id, json_data=properties)
+            db_entry = self.get(entry.id)
+            if not db_entry:
+                return False
+            for key, value in properties.items():
+                setattr(db_entry, key, value)
+            self._finish_write()
             return True
         except Exception as E:
             print(E)
@@ -80,33 +93,51 @@ class Entries(BaseTable):
             raise
 
     def delete(self, id):
-        socialdata = SocialDataService(self.connection)
-        socialdata.delete(entry_id = id)
-        
-        entryvisithistory = self.get_reflected_table("entryvisithistory")
-        entrytransitionhistory = self.get_reflected_table("entrytransitionhistory")
-        entrycompactedtags = self.get_reflected_table("entrycompactedtags")
-        readlater = self.get_reflected_table("readlater")
+        socialdata = SocialDataService(session=self.session)
+        socialdata.delete(entry_id=id)
 
-        entryvisithistory.delete_where({"entry_id" : id})
-        entrytransitionhistory.delete_where({"entry_from_id" : id})
-        entrytransitionhistory.delete_where({"entry_to_id" : id})
-        entrycompactedtags.delete_where({"entry_id" : id})
-        readlater.delete_where({"entry_id" : id})
+        self.session.execute(
+            sa_delete(EntryVisitHistory).where(EntryVisitHistory.entry_id == id)
+        )
+        self.session.execute(
+            sa_delete(EntryTransitionHistory).where(
+                EntryTransitionHistory.entry_from_id == id
+            )
+        )
+        self.session.execute(
+            sa_delete(EntryTransitionHistory).where(
+                EntryTransitionHistory.entry_to_id == id
+            )
+        )
+        self.session.execute(
+            sa_delete(EntryCompactedTags).where(EntryCompactedTags.entry_id == id)
+        )
+        self.session.execute(
+            sa_delete(ReadLater).where(ReadLater.entry_id == id)
+        )
 
-        self.get_table().delete(id=id)
+        entry = self.get(id)
+        if entry:
+            self.session.delete(entry)
+        self._finish_write()
 
-    def get(self,id):
-        return self.get_table().get(id=id)
+    def get_where(self, conditions=None):
+        stmt = select(LinkDataModel)
+        if conditions:
+            for key, value in conditions.items():
+                stmt = stmt.where(getattr(LinkDataModel, key) == value)
+        return list(self.session.scalars(stmt))
 
     def exists(self, link):
-        for entry in self.get_table().get_where({"link" : link}):
-            return True
-        return False
+        return (
+            self.session.scalar(
+                select(LinkDataModel.id).where(LinkDataModel.link == link).limit(1)
+            )
+            is not None
+        )
 
     def delete_where(self, conditions):
-        entries = self.get_table().get_where(conditions)
-        for entry in entries:
+        for entry in self.get_where(conditions):
             self.delete(entry.id)
 
     def cleanup(self):
@@ -114,30 +145,20 @@ class Entries(BaseTable):
         Cleans up invalid entries.
         Should not be removed, just disconnected from invalid sources
         """
-        ids_to_remove = set()
-
-        table = self.get_table()
-        source_table = self.get_reflected_table("sourcedatamodel")
-
-        for entry in table.get_where():
-            if entry.source_id is not None:
-                source = source_table.get(id = entry.source_id)
-                if not source:
-                    properties = {}
-                    properties["source_id"] = None
-                    table().update_json_data(id=entry.id, json_data=properties)
+        for entry in self.session.scalars(
+            select(LinkDataModel).where(LinkDataModel.source_id.is_not(None))
+        ):
+            if self.session.get(SourcesTable, entry.source_id) is None:
+                entry.source_id = None
+        self._finish_write()
 
     def delete_invalid_sources(self):
         """
         Removes invalid entries
         """
-        ids_to_remove = set()
-
-        table = self.get_table()
-        source_table = self.get_reflected_table("sourcedatamodel")
-
-        for entry in table.get_where():
-            if entry.source_id is not None:
-                source = source_table.get(id = entry.source_id)
-                if not source:
-                    table.delete(id=entry.id)
+        for entry in self.session.scalars(
+            select(LinkDataModel).where(LinkDataModel.source_id.is_not(None))
+        ):
+            if self.session.get(SourcesTable, entry.source_id) is None:
+                self.session.delete(entry)
+        self._finish_write()

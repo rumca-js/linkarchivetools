@@ -42,7 +42,9 @@ class OrmService:
         self.connection = connection  # compatibility for older service callers
         self._owns_session = session is None
         self.session = (
-            session if session is not None else Session(bind=connection.connection)
+            session
+            if session is not None
+            else Session(bind=connection.connection, expire_on_commit=False)
         )
 
     def _finish_write(self):

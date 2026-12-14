@@ -1,4 +1,3 @@
-import unittest
 from pathlib import Path
 from sqlalchemy import create_engine
 
@@ -8,7 +7,6 @@ from linkarchivetools.model import (
    Entries,
    EntryTagsService,
    SearchViewService,
-   UserConfig,
 )
 from linkarchivetools.utils.reflected import ReflectedGenericTable, ReflectedEntryTable
 from .dbtestcase import DbTestCase

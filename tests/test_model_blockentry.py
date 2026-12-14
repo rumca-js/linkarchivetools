@@ -2,9 +2,6 @@ from linkarchivetools.model import (
    DbConnection,
    BlockEntryService,
 )
-from linkarchivetools.utils.reflected import (
-   ReflectedEntryTable,
-)
 
 from .dbtestcase import DbTestCase
 

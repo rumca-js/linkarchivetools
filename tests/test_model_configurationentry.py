@@ -2,11 +2,7 @@ from pathlib import Path
 
 from linkarchivetools.model import (
    DbConnection,
-   Entries,
    ConfigurationEntryService,
-)
-from linkarchivetools.utils.reflected import (
-   ReflectedEntryTable,
 )
 from linkarchivetools.dbupdate import DbUpdate
 

@@ -1,4 +1,3 @@
-import unittest
 from types import SimpleNamespace
 
 from linkarchivetools import (

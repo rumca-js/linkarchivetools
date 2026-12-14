@@ -5,7 +5,6 @@ import unittest
 from linkarchivetools import (
    JSON2Db,
 )
-from linkarchivetools.utils.reflected import ReflectedTable
 
 
 class JSON2DbTest(unittest.TestCase):

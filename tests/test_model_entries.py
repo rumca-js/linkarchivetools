@@ -1,12 +1,10 @@
 from datetime import datetime
-from pathlib import Path
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
 from linkarchivetools.model import (
    DbConnection,
    Entries,
-)
-from linkarchivetools.dbupdate import DbUpdate
-from linkarchivetools.utils.reflected import (
-   ReflectedEntryTable,
 )
 
 from .dbtestcase import DbTestCase
@@ -144,3 +142,21 @@ class EntriesTest(DbTestCase):
         entries_controller.cleanup()
 
         self.assertEqual(entries_controller.count(), 1)
+
+    def test_session_usage(self):
+        self.create_db("input.db")
+        self.clean_out()
+
+        engine = create_engine("sqlite:///input.db")
+        with Session(engine) as session:
+            entries = Entries(session=session)
+            entry_id = entries.add({"link": "https://example.com"})
+            session.commit()
+
+            self.assertIsNotNone(entry_id)
+            self.assertEqual(entries.count(), 1)
+            self.assertTrue(entries.exists("https://example.com"))
+
+            entries.delete(entry_id)
+            session.commit()
+            self.assertEqual(entries.count(), 0)

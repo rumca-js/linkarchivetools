@@ -1,10 +1,8 @@
 import unittest
 from datetime import datetime
 from pathlib import Path
-import shutil
 from sqlalchemy import create_engine
 
-from linkarchivetools.model.definitions import create_tables
 from linkarchivetools.model import DbConnection, UserConfigService
 from linkarchivetools.dbupdate import DbUpdate
 

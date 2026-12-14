@@ -1,4 +1,3 @@
-from pathlib import Path
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
@@ -6,10 +5,6 @@ from linkarchivetools.model import (
    DbConnection,
    Sources,
    SourceDataService,
-)
-from linkarchivetools.dbupdate import DbUpdate
-from linkarchivetools.utils.reflected import (
-   ReflectedEntryTable,
 )
 
 from .dbtestcase import DbTestCase

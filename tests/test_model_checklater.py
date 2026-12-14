@@ -6,9 +6,6 @@ from linkarchivetools.model import (
    CheckLaterService,
    Entries,
 )
-from linkarchivetools.utils.reflected import (
-   ReflectedEntryTable,
-)
 
 from .dbtestcase import DbTestCase
 

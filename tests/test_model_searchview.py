@@ -5,9 +5,6 @@ from linkarchivetools.model import (
    DbConnection,
    SearchViewService,
 )
-from linkarchivetools.utils.reflected import (
-   ReflectedEntryTable,
-)
 
 from .dbtestcase import DbTestCase
 

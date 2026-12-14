@@ -4,14 +4,8 @@ from sqlalchemy import (
 )
 
 from linkarchivetools.utils.reflected import (
-   ReflectedEntryTable,
-   ReflectedSourceTable,
    ReflectedTable,
-   ReflectedEntryRules,
-   ReflectedConfigurationEntry,
-   ReflectedSourceOperationalData,
    ReflectedGenericTable,
-   ReflectedSocialData,
 )
 from linkarchivetools.tableconfig import get_tables
 
@@ -36,36 +30,6 @@ class DbConnection(object):
         sql_text = f"PRAGMA journal_mode=WAL;"
         self.connection.execute(text(sql_text))
         self.connection.commit()
-
-        """
-        self.entries_table = ReflectedEntryTable(engine=self.engine, connection=self.connection)
-        self.sources_table = ReflectedSourceTable(engine=self.engine, connection=self.connection)
-
-        self.configurationentry = ReflectedConfigurationEntry(engine=self.engine, connection=self.connection)
-        self.socialdata = ReflectedSocialData(engine=self.engine, connection=self.connection)
-        self.sourceoperationaldata = ReflectedSourceOperationalData(engine=self.engine, connection=self.connection)
-        self.entry_rules = ReflectedEntryRules(engine=self.engine, connection=self.connection)
-
-        # TODO these are obsolete know
-        self.applogging = ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name="applogging")
-        self.backgroundjob = ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name="backgroundjob")
-        self.backgroundjobhistory = ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name="backgroundjobhistory")
-        self.blockentry = ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name="blockentry")
-        self.blockentrylist = ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name="blockentrylist")
-        self.readlater = ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name="readlater")
-        self.searchview = ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name="searchview")
-
-        self.usertags = ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name="usertags")
-        self.compactedtags = ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name="compactedtags")
-        self.usercompactedtags = ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name="usercompactedtags")
-        self.entrycompactedtags = ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name="entrycompactedtags")
-        self.uservotes = ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name="uservotes")
-        self.modelfiles = ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name="modelfiles")
-        self.entrycompactedtags = ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name="entrycompactedtags")
-        self.entryvisithistory = ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name="entryvisithistory")
-        self.entrytransitionhistory = ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name="entrytransitionhistory")
-        self.searchhistory = ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name="searchhistory")
-        """
 
     def create_engine(db_file):
         engine = create_engine(f"sqlite:///{db_file}", connect_args={"check_same_thread": False})

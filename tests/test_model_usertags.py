@@ -6,9 +6,6 @@ from linkarchivetools.model import (
    EntryTagsService,
    Entries,
 )
-from linkarchivetools.utils.reflected import (
-   ReflectedEntryTable,
-)
 
 from .dbtestcase import DbTestCase
 

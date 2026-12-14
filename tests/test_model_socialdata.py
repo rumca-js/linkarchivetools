@@ -6,9 +6,6 @@ from linkarchivetools.model import (
    SocialDataService,
    Entries,
 )
-from linkarchivetools.utils.reflected import (
-   ReflectedEntryTable,
-)
 
 from .dbtestcase import DbTestCase
 

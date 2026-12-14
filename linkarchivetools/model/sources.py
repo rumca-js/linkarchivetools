@@ -113,10 +113,9 @@ class Sources(OrmService):
         url_obj = BaseUrl(url=source.url)
         self.update(source=source, url_obj=url_obj)
 
-        if self.connection is not None:
-            entry_controller = Entries(connection=self.connection)
-            for entry in url_obj.get_entries():
-                entry_controller.add(entry_json=entry)
+        entry_controller = Entries(session=self.session)
+        for entry in url_obj.get_entries():
+            entry_controller.add(entry_json=entry)
 
         sd_controller = SourceDataService(session=self.session)
         sd_controller.mark_read(source=source, url_obj=url_obj)
