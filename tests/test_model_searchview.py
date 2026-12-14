@@ -1,3 +1,6 @@
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
 from linkarchivetools.model import (
    DbConnection,
    SearchViewService,
@@ -47,3 +50,19 @@ class SearchViewTest(DbTestCase):
 
         view_id = controller.get()
         self.assertTrue(view_id is not None)
+
+    def test_session_usage(self):
+        self.create_db("input.db")
+        self.clean_out()
+
+        engine = create_engine("sqlite:///input.db")
+        with Session(engine) as session:
+            controller = SearchViewService(session=session)
+            controller.truncate()
+            view = controller.get()
+            session.commit()
+
+            self.assertIsNotNone(view)
+            self.assertEqual(view.name, "default")
+            self.assertEqual(controller.count(), 1)
+            self.assertEqual(controller.get(id=view.id).id, view.id)

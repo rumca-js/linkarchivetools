@@ -1,3 +1,6 @@
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
 from linkarchivetools.model import (
    DbConnection,
    EntryVisitHistoryService,
@@ -16,7 +19,7 @@ class EntryTransitionHistoryServiceTest(DbTestCase):
         self.connection = DbConnection("input.db")
 
     def add_entry(self, link=None):
-        entries = Entries(connection=self.connection)
+        entries = Entries(connection=DbConnection("input.db"))
 
         entry_json = {}
         if link is None:
@@ -79,3 +82,23 @@ class EntryTransitionHistoryServiceTest(DbTestCase):
 
         self.assertEqual(visits.count(), 2)
         self.assertEqual(transitions.count(), 1)
+
+    def test_session_usage_and_repeat_visit(self):
+        ConfigurationEntryService(self.connection).update({"track_user_navigation": True})
+        entry_google = self.add_entry("https://google.com")
+        entry_youtube = self.add_entry("https://youtube.com")
+
+        engine = create_engine("sqlite:///input.db")
+        with Session(engine) as session:
+            visits = EntryVisitHistoryService(session=session)
+            transitions = EntryTransitionHistoryService(session=session)
+
+            visits.visited(entry_google)
+            visits.visited(entry_google)
+            visits.visited(entry_youtube)
+            session.commit()
+
+            self.assertEqual(visits.count(), 2)
+            self.assertEqual(visits.get_entry_visit(entry_google).visits, 2)
+            self.assertEqual(transitions.count(), 1)
+            self.assertEqual(transitions.get_transition(entry_google, entry_youtube).counter, 1)

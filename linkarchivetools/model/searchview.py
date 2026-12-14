@@ -1,35 +1,38 @@
-from .basetable import BaseTable
+from sqlalchemy import select
 
-class SearchViewService(BaseTable):
-    def __init__(self, connection):
-        self.connection = connection
-        self.set_table("searchview")
+from .definitions import SearchView
+from .ormservice import OrmService
+
+
+class SearchViewService(OrmService):
+    model_class = SearchView
 
     def get(self, id=None):
         if id is not None:
-            return super().get(id=id)
+            return super().get(id)
 
-        views = self.get_where({})
-        for view in views:
+        view = self.session.scalar(select(SearchView).limit(1))
+        if view:
             return view
 
         view_id = self.add()
-
         return self.get(id=view_id)
 
     def add(self):
-        json_data = {}
-        json_data["name"] = "default"
-        json_data["default"] = True
-        json_data["priority"] = 0
-        json_data["filter_statement"] = ""
-        json_data["hover_text"] = ""
-        json_data["icon"] = ""
-        json_data["order_by"] = ""
-        json_data["entry_limit"] = 0
-        json_data["auto_fetch"] = False
-        json_data["date_published_day_limit"] = 0
-        json_data["date_created_day_limit"] = 0
-        json_data["user"] = False
-
-        return self.get_table().insert_json_data(json_data=json_data)
+        view = SearchView(
+            name="default",
+            default=True,
+            priority=0,
+            filter_statement="",
+            hover_text="",
+            icon="",
+            order_by="",
+            entry_limit=0,
+            auto_fetch=False,
+            date_published_day_limit=0,
+            date_created_day_limit=0,
+            user=False,
+        )
+        self.session.add(view)
+        self._finish_write()
+        return view.id

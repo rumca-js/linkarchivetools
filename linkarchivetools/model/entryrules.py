@@ -1,9 +1,8 @@
-from pathlib import Path
-from datetime import datetime
 import re
+from sqlalchemy import select
 
-from .sources import Sources
-from .basetable import BaseTable
+from .definitions import EntryRules
+from .ormservice import OrmService
 
 
 def read_line_things(input_text):
@@ -19,14 +18,11 @@ def read_line_things(input_text):
     return sources
 
 
-class EntryRulesService(BaseTable):
-    def __init__(self, connection):
-        self.connection = connection
-        self.set_table("entryrules")
-        self.table = self.get_reflected_table("entryrules")
+class EntryRulesService(OrmService):
+    model_class = EntryRules
 
     def is_url_blocked(self, url, source=None) -> bool:
-        rules = self.get_rules_for(url=url,source=source)
+        rules = self.get_rules_for(url=url, source=source)
         for rule in rules:
             if rule.block:
                 return True
@@ -61,38 +57,34 @@ class EntryRulesService(BaseTable):
     def get_rules_for(self, url=None, entry=None, source=None):
         result = []
 
-        conditions = {"enabled" : True}
-
-        rules = list(self.table.get_where(conditions, limit=10000))
+        rules = self.session.scalars(
+            select(EntryRules).where(EntryRules.enabled == True).limit(10000)
+        )
         for rule_row in rules:
-           if not rule_row.enabled:
-               continue
+            if not rule_row.enabled:
+                continue
 
-           if entry and self.is_entry_rule_triggered(rule_row, url=entry["link"], source=source):
-               result.append(rule_row)
-           if url and self.is_entry_rule_triggered(rule_row, url=url, source=source):
-               result.append(rule_row)
+            if entry and self.is_entry_rule_triggered(rule_row, url=entry["link"], source=source):
+                result.append(rule_row)
+            if url and self.is_entry_rule_triggered(rule_row, url=url, source=source):
+                result.append(rule_row)
 
         return result
 
     def add_entry_rule(self, entry_rule_url, block=True, trust=False, properties=None, name=None, source_id=None):
-        entries = self.table.get_where({"trigger_rule_url" : entry_rule_url})
-        entry = next(entries, None)
+        existing = self.session.scalar(
+            select(EntryRules)
+            .where(EntryRules.trigger_rule_url == entry_rule_url)
+            .limit(1)
+        )
 
-        if not entry:
-            data = properties
-
-            if not data:
-                data = {}
+        if not existing:
+            data = dict(properties) if properties else {}
 
             data["trigger_rule_url"] = entry_rule_url
-            if name:
-                data["rule_name"] = name
-            else:
-                data["rule_name"] = ""
+            data["rule_name"] = name if name else entry_rule_url
             data["enabled"] = True
             data["priority"] = 0
-            data["rule_name"] = entry_rule_url
             data["trigger_text"] = ""
             data["trigger_text_hits"] = 0
             data["trigger_text_fields"] = ""
@@ -105,7 +97,10 @@ class EntryRulesService(BaseTable):
             if source_id:
                 data["source_id"] = source_id
 
-            return self.table.insert_json_data(data)
+            rule = EntryRules(**data)
+            self.session.add(rule)
+            self._finish_write()
+            return rule.id
 
     def add_entry_rules(self, raw_input):
         entry_rule_urls = read_line_things(raw_input)
@@ -113,6 +108,6 @@ class EntryRulesService(BaseTable):
             self.add_entry_rule(entry_rule_url)
 
     def set_entry_rules(self, raw_input):
-        self.table.truncate()
+        self.truncate()
 
         self.add_entry_rules(raw_input)

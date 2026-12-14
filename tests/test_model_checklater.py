@@ -1,3 +1,6 @@
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
 from linkarchivetools.model import (
    DbConnection,
    CheckLaterService,
@@ -24,7 +27,7 @@ class CheckLaterTest(DbTestCase):
         self.assertEqual(laters.count(), 0)
 
     def add_entry(self):
-        entries = Entries(connection=self.connection)
+        entries = Entries(connection=DbConnection("input.db"))
         self.assertEqual(entries.count(), 0)
 
         entry_json = {}
@@ -109,3 +112,31 @@ class CheckLaterTest(DbTestCase):
         # call tested function
         row = laters.get(entry_id = entry.id)
         self.assertTrue(row)
+
+    def test_get_entries(self):
+        laters = CheckLaterService(connection=self.connection)
+        laters.truncate()
+
+        entry = self.add_entry()
+        laters.check_later(entry)
+
+        entries = laters.get_entries()
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0].id, entry.id)
+        self.assertEqual(laters.get_all_entry_ids(), [entry.id])
+
+    def test_session_usage(self):
+        entry = self.add_entry()
+
+        engine = create_engine("sqlite:///input.db")
+        with Session(engine) as session:
+            laters = CheckLaterService(session=session)
+            self.assertTrue(laters.check_later(entry))
+            session.commit()
+
+            self.assertTrue(laters.is_checked(entry))
+            self.assertEqual(laters.get_all_entry_ids(), [entry.id])
+            self.assertEqual(len(laters.get_entries()), 1)
+            self.assertTrue(laters.not_check_later(entry))
+            session.commit()
+            self.assertFalse(laters.is_checked(entry))

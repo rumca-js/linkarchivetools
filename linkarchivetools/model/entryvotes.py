@@ -1,18 +1,21 @@
-from .serializers import entry_to_json
+from .definitions import LinkDataModel
+from .ormservice import OrmService
 
-from .basetable import BaseTable
 
-
-class EntryVotes(object):
-    def __init__(self, connection):
-        self.connection = connection
+class EntryVotes(OrmService):
+    model_class = LinkDataModel
 
     def get(self, entry_id):
-        for row in self.connection.entries_table.get_where({"id" : entry_id}):
-            return row.page_rating_votes
+        entry = self.session.get(LinkDataModel, entry_id)
+        if entry:
+            return entry.page_rating_votes
+        return None
 
     def set(self, entry_id, vote):
-        entry_json = {}
-        entry_json["page_rating_votes"] = vote
+        entry = self.session.get(LinkDataModel, entry_id)
+        if not entry:
+            return None
 
-        return self.connection.entries_table.update_json_data(id=entry_id, json_data=entry_json)
+        entry.page_rating_votes = vote
+        self._finish_write()
+        return entry.id

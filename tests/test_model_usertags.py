@@ -1,3 +1,6 @@
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
 from linkarchivetools.model import (
    DbConnection,
    EntryTagsService,
@@ -18,7 +21,7 @@ class EntryTagsTest(DbTestCase):
         self.connection = DbConnection("input.db")
 
     def add_entry(self):
-        entries = Entries(connection=self.connection)
+        entries = Entries(connection=DbConnection("input.db"))
         entries.truncate()
         self.assertEqual(entries.count(), 0)
 
@@ -77,3 +80,20 @@ class EntryTagsTest(DbTestCase):
         self.assertEqual(len(tags_map), 2)
         self.assertEqual(tags_map[0], "action")
         self.assertEqual(tags_map[1], "comedy")
+
+    def test_cleanup_and_session(self):
+        entry = self.add_entry()
+
+        engine = create_engine("sqlite:///input.db")
+        with Session(engine) as session:
+            tags = EntryTagsService(session=session)
+            tags.set(entry_id=entry.id, tags="action, comedy")
+            tags.set(entry_id=99999, tags="orphan")
+            session.commit()
+
+            self.assertEqual(tags.count(), 2)
+            tags.cleanup()
+            session.commit()
+
+            self.assertEqual(tags.count(), 1)
+            self.assertEqual(tags.get(entry_id=entry.id), "action, comedy")

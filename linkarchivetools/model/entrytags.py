@@ -1,15 +1,22 @@
-from .basetable import BaseTable
+from sqlalchemy import select
 
-class EntryTagsService(BaseTable):
-    def __init__(self, connection):
-        self.connection = connection
-        self.set_table("entrycompactedtags")
+from .definitions import EntryCompactedTags, LinkDataModel
+from .ormservice import OrmService
+
+
+class EntryTagsService(OrmService):
+    model_class = EntryCompactedTags
 
     def get(self, entry_id):
         """
         Return tag string
         """
-        for row in self.get_table().get_where({"entry_id" : entry_id}):
+        row = self.session.scalar(
+            select(EntryCompactedTags)
+            .where(EntryCompactedTags.entry_id == entry_id)
+            .limit(1)
+        )
+        if row:
             tags = row.tag
             if tags and tags.endswith(","):
                 tags = tags[:-1]
@@ -20,12 +27,7 @@ class EntryTagsService(BaseTable):
     def get_map(self, entry_id):
         tags = self.get(entry_id=entry_id)
         if tags:
-            result = []
-            split = tags.split(",")
-            for tag in split:
-                result.append(tag.strip())
-
-            return result
+            return [tag.strip() for tag in tags.split(",")]
 
     def set(self, entry_id, tags):
         """
@@ -34,27 +36,34 @@ class EntryTagsService(BaseTable):
         if tags and not tags.endswith(","):
             tags = tags + ","
 
-        json_data = {}
-        json_data["tag"] = tags
-        json_data["entry_id"] = entry_id
-
-        table = self.get_table()
+        compacted_tags = list(
+            self.session.scalars(
+                select(EntryCompactedTags).where(
+                    EntryCompactedTags.entry_id == entry_id
+                )
+            )
+        )
 
         updated = False
-        compacted_tags = table.get_where({"entry_id" : entry_id})
         for compacted_tag in compacted_tags:
             if updated:
-                table.delete(compacted_tag.id)
+                self.session.delete(compacted_tag)
             else:
-                table.update_json_data(compacted_tag.id, json_data)
-            updated = True
+                compacted_tag.tag = tags
+                compacted_tag.entry_id = entry_id
+                updated = True
 
         if not updated:
-            table.insert_json_data(json_data)
+            self.session.add(EntryCompactedTags(tag=tags, entry_id=entry_id))
+
+        self._finish_write()
 
     def cleanup(self):
-        table = self.get_table()
-        compacted_tags = table.get_where({})
+        compacted_tags = list(self.session.scalars(select(EntryCompactedTags)))
         for compacted_tag in compacted_tags:
-            if self.connection.entries_table.get(compacted_tag.entry_id) is None:
-                table.delete(compacted_tag.id)
+            if (
+                compacted_tag.entry_id is None
+                or self.session.get(LinkDataModel, compacted_tag.entry_id) is None
+            ):
+                self.session.delete(compacted_tag)
+        self._finish_write()

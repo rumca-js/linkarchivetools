@@ -1,3 +1,6 @@
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
 from linkarchivetools.model import (
    DbConnection,
    EntryRulesService,
@@ -64,3 +67,16 @@ class EntryRulesTest(DbTestCase):
         rules = rules_controller.get_rules_for(url = "https://google.com")
 
         self.assertEqual(len(rules), 1)
+
+    def test_set_entry_rules_and_session(self):
+        self.create_db("input.db")
+
+        engine = create_engine("sqlite:///input.db")
+        with Session(engine) as session:
+            rules = EntryRulesService(session=session)
+            rules.set_entry_rules("https://example.com\nhttps://other.com")
+            session.commit()
+
+            self.assertEqual(rules.count(), 2)
+            self.assertTrue(rules.is_url_blocked("https://example.com/page"))
+            self.assertFalse(rules.is_url_blocked("https://unrelated.com"))

@@ -1,62 +1,42 @@
-from .basetable import BaseTable
-from .entries import Entries
+from sqlalchemy import select
+
+from .definitions import LinkDataModel, ReadLater
+from .ormservice import OrmService
 
 
-class CheckLaterService(BaseTable):
-    def __init__(self, connection):
-        self.connection = connection
-        self.set_table("readlater")
+class CheckLaterService(OrmService):
+    model_class = ReadLater
 
     def get(self, entry_id):
-        for row in self.get_table().get_where({"entry_id" : entry_id}):
-            return row
+        return self.session.scalar(
+            select(ReadLater).where(ReadLater.entry_id == entry_id).limit(1)
+        )
 
     def get_all_entry_ids(self):
-        result = []
-        for row in self.get_table().get_where({}):
-            result.append(row.entry_id)
-
-        return result
+        return list(self.session.scalars(select(ReadLater.entry_id)))
 
     def is_checked(self, entry):
-        rows = self.get_table().get_where({"entry_id" : entry.id})
-        for row in rows:
-            if row:
-                return True
-
-        return False
+        return self.get(entry.id) is not None
 
     def check_later(self, entry):
-        rows = self.get_table().get_where({"entry_id" : entry.id})
-        for row in rows:
-            if row:
-                return
+        if self.is_checked(entry):
+            return None
 
-        json_data = {}
-        json_data["entry_id"] = entry.id
-        json_data["user_id"] = None
-
-        id = self.get_table().insert_json_data(json_data)
-        if id is None:
-            return False
-
-        return True
+        read_later = ReadLater(entry_id=entry.id, user_id=None)
+        self.session.add(read_later)
+        self._finish_write()
+        return read_later.id is not None
 
     def not_check_later(self, entry):
-        rows = self.get_table().get_where({"entry_id" : entry.id})
-        for row in rows:
-            if row:
-                self.get_table().delete(id=row.id)
-                return True
+        row = self.get(entry.id)
+        if row:
+            self.session.delete(row)
+            self._finish_write()
+            return True
         return False
 
     def get_entries(self):
         result = []
-        entries = Entries(connection=self.connection)
-
-        entry_ids = self.get_all_entry_ids()
-        for entry_id in entry_ids:
-            entry = entries.get(entry_id)
-            result.append(entry)
-
+        for entry_id in self.get_all_entry_ids():
+            result.append(self.session.get(LinkDataModel, entry_id))
         return result

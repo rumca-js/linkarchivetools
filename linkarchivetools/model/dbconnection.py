@@ -17,6 +17,9 @@ from linkarchivetools.tableconfig import get_tables
 
 
 class DbConnection(object):
+    """
+    Deprecated
+    """
     def __init__(self, db_file=None, engine=None, connection=None):
         self.db_file = db_file
 
