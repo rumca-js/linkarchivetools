@@ -3,11 +3,7 @@ Filters out redundant things from database.
 Normally for views, analysis you do not need no temporary tables.
 """
 
-import os
-import sys
-import json
 import time
-import shutil
 from pathlib import Path
 import argparse
 from sqlalchemy import (
@@ -15,9 +11,9 @@ from sqlalchemy import (
     Table,
     MetaData,
 )
+from sqlalchemy.orm import Session
 from linkarchivetools.model.definitions import create_tables
 from linkarchivetools.model import (
-    DbConnection,
     Sources,
     Entries,
 )
@@ -374,17 +370,20 @@ def main():
         update_controller.insert_source_urls(set(urls))
 
     if args.update_entries:
-        db_connection = DbConnection(engine=update_controller.engine, connection=update_controller.connection)
-        entries_controller = Entries(connection=db_connection)
-        entries_controller.update_all()
+        with Session(update_controller.engine) as session:
+            entries_controller = Entries(session=session)
+            entries_controller.update_all()
+            session.commit()
     if args.update_sources:
-        db_connection = DbConnection(engine=update_controller.engine, connection=update_controller.connection)
-        sources_controller = Sources(connection=db_connection)
-        sources_controller.update_all()
+        with Session(update_controller.engine) as session:
+            sources_controller = Sources(session=session)
+            sources_controller.update_all()
+            session.commit()
     if args.process_sources:
-        db_connection = DbConnection(engine=update_controller.engine, connection=update_controller.connection)
-        sources_controller = Sources(connection=db_connection)
-        sources_controller.process_all()
+        with Session(update_controller.engine) as session:
+            sources_controller = Sources(session=session)
+            sources_controller.process_all()
+            session.commit()
 
     update_controller.vacuum()
     update_controller.close()

@@ -1,9 +1,11 @@
 import unittest
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
 
-from linkarchivetools.model import DbConnection, UserConfigService
+from linkarchivetools.model import UserConfigService
 from linkarchivetools.dbupdate import DbUpdate
 
 from linkarchivetools.utils.reflected import (
@@ -124,11 +126,21 @@ class DbTestCase(unittest.TestCase):
         data["page_rating"] = 0
         return data
 
-    def add_user(self, file_name, username="testuser", password="testpassword"):
+    @contextmanager
+    def open_session(self, file_name="input.db", commit=True):
+        """Yield a SQLAlchemy Session for ``file_name``, committing and disposing on exit."""
         engine = create_engine(f"sqlite:///{file_name}")
-        with engine.connect() as connection:
-            db_connection = DbConnection(engine=engine,connection=connection)
-            config = UserConfigService(connection=db_connection)
+        try:
+            with Session(engine) as session:
+                yield session
+                if commit:
+                    session.commit()
+        finally:
+            engine.dispose()
+
+    def add_user(self, file_name, username="testuser", password="testpassword"):
+        with self.open_session(file_name) as session:
+            config = UserConfigService(session=session)
             user_id = config.add_user(username, password)
-            config_id = config.add_config(user_id)
+            config.add_config(user_id)
             return user_id

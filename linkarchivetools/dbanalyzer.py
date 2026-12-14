@@ -10,22 +10,18 @@ Examples:
 
 import argparse
 import time
-import os
 import json
 from pathlib import Path
 from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
 
 from webtoolkit import BaseUrl
 
-from linkarchivetools.utils.omnisearch import SingleSymbolEvaluator, EquationEvaluator, OmniSearch
 from linkarchivetools.utils.alchemysearch import (
-    AlchemySymbolEvaluator,
-    AlchemyEquationEvaluator,
     AlchemySearch,
 )
 from linkarchivetools.model import (
     entry_to_json,
-    DbConnection,
     Sources,
     SourceDataService,
 )
@@ -295,17 +291,17 @@ class DbAnalyzer(object):
         yield from searcher.search()
 
     def print_sources(self):
-        db_connection = DbConnection(engine=self.engine, connection=self.connection)
-        sources_controller = Sources(connection=db_connection)
-        for source in sources_controller.get_all():
-            text = f"Source:{source.id} {source.title}"
-            print(text)
-
-            sd_controller = SourceDataService(connection=db_connection)
-            data = sd_controller.get_source_data(source=source)
-            if data is not None:
-                text = f"Dynamic data: {data.page_hash} {data.body_hash}"
+        with Session(self.engine) as session:
+            sources_controller = Sources(session=session)
+            sd_controller = SourceDataService(session=session)
+            for source in sources_controller.get_all():
+                text = f"Source:{source.id} {source.title}"
                 print(text)
+
+                data = sd_controller.get_source_data(source=source)
+                if data is not None:
+                    text = f"Dynamic data: {data.page_hash} {data.body_hash}"
+                    print(text)
 
 
 class DbAnalyzerParser(object):

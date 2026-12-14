@@ -3,7 +3,6 @@ from sqlalchemy import create_engine
 
 from linkarchivetools import DbUpdate
 from linkarchivetools.model import (
-   DbConnection,
    Entries,
    EntryTagsService,
    SearchViewService,
@@ -18,6 +17,16 @@ class DbUpdateTest(DbTestCase):
         with engine.connect() as connection:
             table = ReflectedGenericTable(engine, connection, table_name)
             return table.count()
+
+    def _seed_truncate_test_data(self, db_path="input.db"):
+        self.add_user(db_path, "test", "test")
+        with self.open_session(db_path) as session:
+            entries = Entries(session=session)
+            entry_id = entries.add(entry_json={"link": "https://google.com"})
+            tags = EntryTagsService(session=session)
+            tags.set(entry_id=entry_id, tags="tags")
+            view = SearchViewService(session=session)
+            view.add()
 
     def test_constructor(self):
         self.create_db("input.db")
@@ -138,16 +147,7 @@ class DbUpdateTest(DbTestCase):
         self.create_db("input.db")
         self.clean_out()
 
-        self.add_user("input.db", "test", "test")
-        engine = create_engine("sqlite:///input.db")
-        with engine.connect() as connection:
-            db_connection = DbConnection(engine=engine, connection=connection)
-            entries = Entries(connection=db_connection)
-            entry_id = entries.add(entry_json={"link" : "https://google.com"})
-            tags = EntryTagsService(connection=db_connection)
-            tags.set(entry_id = entry_id, tags="tags")
-            view = SearchViewService(connection=db_connection)
-            view.add()
+        self._seed_truncate_test_data("input.db")
 
         #input_browser_count = self.get_row_count("input.db", "browser")
         input_userconfig_count = self.get_row_count("input.db", "userconfig")
@@ -182,16 +182,7 @@ class DbUpdateTest(DbTestCase):
         self.create_db("input.db")
         self.clean_out()
 
-        self.add_user("input.db", "test", "test")
-        engine = create_engine("sqlite:///input.db")
-        with engine.connect() as connection:
-            db_connection = DbConnection(engine=engine, connection=connection)
-            entries = Entries(connection=db_connection)
-            entry_id = entries.add(entry_json={"link" : "https://google.com"})
-            tags = EntryTagsService(connection=db_connection)
-            tags.set(entry_id = entry_id, tags="tags")
-            view = SearchViewService(connection=db_connection)
-            view.add()
+        self._seed_truncate_test_data("input.db")
 
         #input_browser_count = self.get_row_count("input.db", "browser")
         input_userconfig_count = self.get_row_count("input.db", "userconfig")
@@ -226,16 +217,7 @@ class DbUpdateTest(DbTestCase):
         self.create_db("input.db")
         self.clean_out()
 
-        self.add_user("input.db", "test", "test")
-        engine = create_engine("sqlite:///input.db")
-        with engine.connect() as connection:
-            db_connection = DbConnection(engine=engine, connection=connection)
-            entries = Entries(connection=db_connection)
-            entry_id = entries.add(entry_json={"link" : "https://google.com"})
-            tags = EntryTagsService(connection=db_connection)
-            tags.set(entry_id = entry_id, tags="tags")
-            view = SearchViewService(connection=db_connection)
-            view.add()
+        self._seed_truncate_test_data("input.db")
 
         #input_browser_count = self.get_row_count("input.db", "browser")
         input_userconfig_count = self.get_row_count("input.db", "userconfig")

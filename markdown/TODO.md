@@ -14,10 +14,7 @@
   - [ ] Retain `linkarchivetools/utils/reflected.py` for schema-agnostic import/export/backup/update tools; remove `BaseTable` and `DbConnection` in a planned breaking release after external consumers migrate.
 
 - **Modernize database session management:**
-  - [ ] Replace `DbConnection` wrapper with SQLAlchemy `Session` in package callers:
-    - `linkarchivetools/dbupdate.py` (`main`: `update_entries`, `update_sources`, `process_sources` — use `Session(update_controller.engine)` with `Entries(session=...)` / `Sources(session=...)` and `session.commit()`).
-    - `linkarchivetools/dbanalyzer.py` (`print_sources` — use `Session(self.engine)` with `Sources(session=...)` / `SourceDataService(session=...)`).
-  - [ ] Migrate `tests/dbtestcase.py`, `tests/test_dbupdate.py`, and `tests/test_model_*.py` from `DbConnection(...)` to `Session(engine)` once the `connection=` compatibility bridge is ready for removal.
+  - [ ] Migrate `tests/test_model_*.py` from `DbConnection(...)` to `self.open_session(...)` / `Session(engine)` once the `connection=` compatibility bridge is ready for removal.
 
 ## Database & Model Cleanup
 
@@ -47,3 +44,4 @@
 - [x] Migrate remaining domain services (`Entries`, `Sources`, `EntryVotes`, `EntryTagsService`, `SourceDataService`, `CheckLaterService`, `SocialDataService`, `EntryRulesService`, `SearchViewService`, `UserConfigService`, `EntryTransitionHistoryService`, `EntryVisitHistoryService`) to `OrmService`.
 - [x] Migrate `ConfigurationEntryService` to `OrmService`.
 - [x] Mark `BaseTable` and `DbConnection` as deprecated.
+- [x] Replace `DbConnection` with SQLAlchemy `Session` in `dbupdate.py`, `dbanalyzer.py`, `tests/dbtestcase.py`, and `tests/test_dbupdate.py`.
