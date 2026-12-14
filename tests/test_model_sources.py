@@ -1,4 +1,7 @@
 from pathlib import Path
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
 from linkarchivetools.model import (
    DbConnection,
    Sources,
@@ -177,3 +180,24 @@ class SourcesTest(DbTestCase):
         sources.error(source)
 
         self.assertEqual(sd_controller.count(), 1)
+
+    def test_session_usage(self):
+        self.create_db("input.db")
+        self.clean_out()
+
+        engine = create_engine("sqlite:///input.db")
+        with Session(engine) as session:
+            sources = Sources(session=session)
+            source_id = sources.set("https://example.com", {"title": "Example"}, source_type="RSS")
+            session.commit()
+
+            self.assertEqual(sources.count(), 1)
+            source = sources.get(source_id)
+            sources.disable(source)
+            sources.error(source)
+            session.commit()
+
+            self.assertFalse(sources.get(source_id).enabled)
+            sources.delete(source_id)
+            session.commit()
+            self.assertEqual(sources.count(), 0)

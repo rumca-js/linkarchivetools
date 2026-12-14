@@ -297,7 +297,7 @@ class DbAnalyzer(object):
     def print_sources(self):
         db_connection = DbConnection(engine=self.engine, connection=self.connection)
         sources_controller = Sources(connection=db_connection)
-        for source in sources_controller.get_table().get_where():
+        for source in sources_controller.get_all():
             text = f"Source:{source.id} {source.title}"
             print(text)
 
