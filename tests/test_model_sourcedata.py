@@ -1,245 +1,114 @@
 from datetime import datetime, timedelta
 
-from linkarchivetools.model import (
-   DbConnection,
-   Sources,
-   SourceDataService,
-)
+from linkarchivetools.model import SourceDataService, Sources
 
 from .dbtestcase import DbTestCase
 
 
 class SourceDataTest(DbTestCase):
-    def test_constructor(self):
+    def setUp(self):
         self.create_db("input.db")
         self.clean_out()
 
-        connection = DbConnection("input.db")
-
-        sources = Sources(connection=connection)
+    def _create_source_and_service(
+        self, session, source_url="https://google.com", source_properties=None
+    ):
+        sources = Sources(session=session)
         sources.truncate()
 
-        # call tested function
-        sc_controller = SourceDataService(connection=connection)
-        sc_controller.truncate()
+        source_id = sources.set(
+            source_url=source_url, source_properties=source_properties or {}
+        )
+        self.assertIsNotNone(source_id)
 
-        self.assertEqual(sources.count(), 0)
-        self.assertEqual(sc_controller.count(), 0)
+        source = sources.get(source_id)
+        self.assertIsNotNone(source)
+        self.assertEqual(sources.count(), 1)
+
+        sc_controller = SourceDataService(session=session)
+        sc_controller.truncate()
+        return source, sc_controller
+
+    def test_constructor(self):
+        with self.open_session("input.db") as session:
+            sources = Sources(session=session)
+            sources.truncate()
+
+            sc_controller = SourceDataService(session=session)
+            sc_controller.truncate()
+
+            self.assertEqual(sources.count(), 0)
+            self.assertEqual(sc_controller.count(), 0)
 
     def test_mark_read(self):
-        self.create_db("input.db")
-        self.clean_out()
+        with self.open_session("input.db") as session:
+            source, sc_controller = self._create_source_and_service(session)
 
-        connection = DbConnection("input.db")
+            sc_controller.mark_read(source)
+            self.assertEqual(sc_controller.count(), 1)
 
-        sources = Sources(connection=connection)
-        sources.truncate()
-
-        source_url = "https://google.com"
-        source_properties = {}
-
-        source_id = sources.set(source_url=source_url, source_properties=source_properties)
-        self.assertTrue(source_id is not None)
-
-        source = sources.get(source_id)
-        self.assertTrue(source is not None)
-        self.assertEqual(sources.count(), 1)
-
-        sc_controller = SourceDataService(connection=connection)
-        sc_controller.truncate()
-
-        # call tested function
-        sc_controller.mark_read(source)
-
-        self.assertEqual(sc_controller.count(), 1)
-
-        # call tested function
-        sc_controller.mark_read(source)
-
-        self.assertEqual(sc_controller.count(), 1)
+            sc_controller.mark_read(source)
+            self.assertEqual(sc_controller.count(), 1)
 
     def test_is_update_needed_no_source_data(self):
-        self.create_db("input.db")
-        self.clean_out()
-
-        connection = DbConnection("input.db")
-
-        sources = Sources(connection=connection)
-        sources.truncate()
-
-        source_url = "https://google.com"
-        source_properties = {}
-
-        source_id = sources.set(source_url=source_url, source_properties=source_properties)
-        self.assertTrue(source_id is not None)
-
-        source = sources.get(source_id)
-        self.assertTrue(source is not None)
-        self.assertEqual(sources.count(), 1)
-
-        sc_controller = SourceDataService(connection=connection)
-        sc_controller.truncate()
-
-        # call tested function
-        self.assertTrue(sc_controller.is_update_needed(source))
+        with self.open_session("input.db") as session:
+            source, sc_controller = self._create_source_and_service(session)
+            self.assertTrue(sc_controller.is_update_needed(source))
 
     def test_is_update_needed__false__immediately_after_read(self):
-        self.create_db("input.db")
-        self.clean_out()
-
-        connection = DbConnection("input.db")
-
-        sources = Sources(connection=connection)
-        sources.truncate()
-
-        source_url = "https://google.com"
-        source_properties = {}
-
-        source_id = sources.set(source_url=source_url, source_properties=source_properties)
-        self.assertTrue(source_id is not None)
-
-        source = sources.get(source_id)
-        self.assertTrue(source is not None)
-        self.assertEqual(sources.count(), 1)
-
-        sc_controller = SourceDataService(connection=connection)
-        sc_controller.truncate()
-
-        sc_controller.mark_read(source)
-
-        self.assertEqual(sc_controller.count(), 1)
-
-        # call tested function
-        self.assertFalse(sc_controller.is_update_needed(source))
+        with self.open_session("input.db") as session:
+            source, sc_controller = self._create_source_and_service(session)
+            sc_controller.mark_read(source)
+            self.assertEqual(sc_controller.count(), 1)
+            self.assertFalse(sc_controller.is_update_needed(source))
 
     def test_is_update_needed__true_data(self):
-        self.create_db("input.db")
-        self.clean_out()
+        with self.open_session("input.db") as session:
+            source, sc_controller = self._create_source_and_service(session)
+            data_id = sc_controller.mark_read(source)
+            self.assertEqual(sc_controller.count(), 1)
 
-        connection = DbConnection("input.db")
+            data = sc_controller.get(data_id)
+            data.date_fetched = datetime.now() - timedelta(seconds=7200)
+            sc_controller._finish_write()
 
-        sources = Sources(connection=connection)
-        sources.truncate()
-
-        source_url = "https://google.com"
-        source_properties = {}
-
-        source_id = sources.set(source_url=source_url, source_properties=source_properties)
-        self.assertTrue(source_id is not None)
-
-        source = sources.get(source_id)
-        self.assertTrue(source is not None)
-        self.assertEqual(sources.count(), 1)
-
-        sc_controller = SourceDataService(connection=connection)
-        sc_controller.truncate()
-
-        data_id = sc_controller.mark_read(source)
-
-        self.assertEqual(sc_controller.count(), 1)
-
-        data = sc_controller.get(data_id)
-        data.date_fetched = datetime.now() - timedelta(seconds=7200)
-        sc_controller._finish_write()
-
-        # call tested function
-        self.assertTrue(sc_controller.is_update_needed(source))
+            self.assertTrue(sc_controller.is_update_needed(source))
 
     def test_is_update_needed__false_it_was_fetched(self):
-        self.create_db("input.db")
-        self.clean_out()
+        with self.open_session("input.db") as session:
+            source, sc_controller = self._create_source_and_service(
+                session, source_properties={"fetch_period": 3600}
+            )
+            data_id = sc_controller.mark_read(source)
+            self.assertEqual(sc_controller.count(), 1)
 
-        connection = DbConnection("input.db")
+            data = sc_controller.get(data_id)
+            data.date_fetched = datetime.now() - timedelta(seconds=1800)
+            data.date_successful_fetch = datetime.now() - timedelta(seconds=1800)
+            sc_controller._finish_write()
 
-        sources = Sources(connection=connection)
-        sources.truncate()
-
-        source_url = "https://google.com"
-        source_properties = {}
-        source_properties["fetch_period"] = 3600
-
-        source_id = sources.set(source_url=source_url, source_properties=source_properties)
-        self.assertTrue(source_id is not None)
-
-        source = sources.get(source_id)
-        self.assertTrue(source is not None)
-        self.assertEqual(sources.count(), 1)
-
-        sc_controller = SourceDataService(connection=connection)
-        sc_controller.truncate()
-
-        data_id = sc_controller.mark_read(source)
-
-        self.assertEqual(sc_controller.count(), 1)
-
-        data = sc_controller.get(data_id)
-        data.date_fetched = datetime.now() - timedelta(seconds=1800)
-        data.date_successful_fetch = datetime.now() - timedelta(seconds=1800)
-        sc_controller._finish_write()
-
-        # call tested function
-        self.assertFalse(sc_controller.is_update_needed(source))
+            self.assertFalse(sc_controller.is_update_needed(source))
 
     def test_is_update_needed__true_it_was_not_fetched_successfully(self):
-        self.create_db("input.db")
-        self.clean_out()
+        with self.open_session("input.db") as session:
+            source, sc_controller = self._create_source_and_service(
+                session, source_properties={"fetch_period": 3600}
+            )
+            data_id = sc_controller.mark_read(source)
+            self.assertEqual(sc_controller.count(), 1)
 
-        connection = DbConnection("input.db")
+            data = sc_controller.get(data_id)
+            data.date_fetched = datetime.now() - timedelta(seconds=1800)
+            data.date_successful_fetch = None
+            sc_controller._finish_write()
 
-        sources = Sources(connection=connection)
-        sources.truncate()
-
-        source_url = "https://google.com"
-        source_properties = {}
-        source_properties["fetch_period"] = 3600
-
-        source_id = sources.set(source_url=source_url, source_properties=source_properties)
-        self.assertTrue(source_id is not None)
-
-        source = sources.get(source_id)
-        self.assertTrue(source is not None)
-        self.assertEqual(sources.count(), 1)
-
-        sc_controller = SourceDataService(connection=connection)
-        sc_controller.truncate()
-
-        data_id = sc_controller.mark_read(source)
-
-        self.assertEqual(sc_controller.count(), 1)
-
-        data = sc_controller.get(data_id)
-        data.date_fetched = datetime.now() - timedelta(seconds=1800)
-        data.date_successful_fetch = None
-        sc_controller._finish_write()
-
-        # call tested function
-        self.assertTrue(sc_controller.is_update_needed(source))
+            self.assertTrue(sc_controller.is_update_needed(source))
 
     def test_get_update_seconds(self):
-        self.create_db("input.db")
-        self.clean_out()
+        with self.open_session("input.db") as session:
+            source, sc_controller = self._create_source_and_service(session)
+            sc_controller.mark_read(source)
+            self.assertEqual(sc_controller.count(), 1)
 
-        connection = DbConnection("input.db")
-
-        sources = Sources(connection=connection)
-        sources.truncate()
-
-        source_url = "https://google.com"
-        source_properties = {}
-
-        source_id = sources.set(source_url=source_url, source_properties=source_properties)
-        self.assertTrue(source_id is not None)
-
-        source = sources.get(source_id)
-        self.assertTrue(source is not None)
-        self.assertEqual(sources.count(), 1)
-
-        sc_controller = SourceDataService(connection=connection)
-        sc_controller.truncate()
-
-        sc_controller.mark_read(source)
-
-        self.assertEqual(sc_controller.count(), 1)
-
-        seconds = sc_controller.get_update_seconds(source=source)
-        self.assertTrue(seconds >= 0)
+            seconds = sc_controller.get_update_seconds(source=source)
+            self.assertGreaterEqual(seconds, 0)

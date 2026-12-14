@@ -1,7 +1,4 @@
-from linkarchivetools.model import (
-   DbConnection,
-   AppLoggingService,
-)
+from linkarchivetools.model import AppLoggingService
 
 from .dbtestcase import DbTestCase
 
@@ -11,7 +8,6 @@ class AppLoggingTest(DbTestCase):
         self.create_db("input.db")
         self.clean_out()
 
-        connection = DbConnection("input.db")
-
-        logs = AppLoggingService(connection=connection)
-        self.assertEqual(logs.count(), 0)
+        with self.open_session("input.db") as session:
+            logs = AppLoggingService(session=session)
+            self.assertEqual(logs.count(), 0)

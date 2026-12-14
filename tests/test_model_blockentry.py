@@ -1,48 +1,33 @@
-from linkarchivetools.model import (
-   DbConnection,
-   BlockEntryService,
-)
+from linkarchivetools.model import BlockEntryService
 
 from .dbtestcase import DbTestCase
 
 
 class BlockEntryTest(DbTestCase):
-    def test_constructor(self):
+    def setUp(self):
         self.create_db("input.db")
         self.clean_out()
 
-        connection = DbConnection("input.db")
-
-        block_list = BlockEntryService(connection=connection)
-        block_list.truncate()
-
-        # call tested function
-        self.assertEqual(block_list.count(), 0)
+    def test_constructor(self):
+        with self.open_session("input.db") as session:
+            block_list = BlockEntryService(session=session)
+            block_list.truncate()
+            self.assertEqual(block_list.count(), 0)
 
     def test_add(self):
-        self.create_db("input.db")
-        self.clean_out()
+        with self.open_session("input.db") as session:
+            block_list = BlockEntryService(session=session)
+            block_list.truncate()
 
-        connection = DbConnection("input.db")
-
-        block_list = BlockEntryService(connection=connection)
-        block_list.truncate()
-
-        # call tested function
-        block_list.add("https://google.com")
-        self.assertEqual(block_list.count(), 1)
+            block_list.add("https://google.com")
+            self.assertEqual(block_list.count(), 1)
 
     def test_is_blocked(self):
-        self.create_db("input.db")
-        self.clean_out()
+        with self.open_session("input.db") as session:
+            block_list = BlockEntryService(session=session)
+            block_list.truncate()
+            block_list.add("https://google.com")
+            self.assertEqual(block_list.count(), 1)
 
-        connection = DbConnection("input.db")
-
-        block_list = BlockEntryService(connection=connection)
-        block_list.truncate()
-        block_list.add("https://google.com")
-        self.assertEqual(block_list.count(), 1)
-
-        # call tested function
-        self.assertFalse(block_list.is_blocked("https://youtube.com"))
-        self.assertTrue(block_list.is_blocked("https://google.com"))
+            self.assertFalse(block_list.is_blocked("https://youtube.com"))
+            self.assertTrue(block_list.is_blocked("https://google.com"))

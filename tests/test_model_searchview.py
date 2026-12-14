@@ -1,59 +1,39 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import Session
-
-from linkarchivetools.model import (
-   DbConnection,
-   SearchViewService,
-)
+from linkarchivetools.model import SearchViewService
 
 from .dbtestcase import DbTestCase
 
 
 class SearchViewTest(DbTestCase):
-    def test_constructor(self):
+    def setUp(self):
         self.create_db("input.db")
         self.clean_out()
 
-        connection = DbConnection("input.db")
-
-        controller = SearchViewService(connection=connection)
-        controller.truncate()
-
-        self.assertEqual(controller.count(), 0)
+    def test_constructor(self):
+        with self.open_session("input.db") as session:
+            controller = SearchViewService(session=session)
+            controller.truncate()
+            self.assertEqual(controller.count(), 0)
 
     def test_add(self):
-        self.create_db("input.db")
-        self.clean_out()
+        with self.open_session("input.db") as session:
+            controller = SearchViewService(session=session)
+            controller.truncate()
+            self.assertEqual(controller.count(), 0)
 
-        connection = DbConnection("input.db")
-
-        controller = SearchViewService(connection=connection)
-        controller.truncate()
-
-        self.assertEqual(controller.count(), 0)
-
-        view_id = controller.add()
-        self.assertTrue(view_id is not None)
+            view_id = controller.add()
+            self.assertIsNotNone(view_id)
 
     def test_get(self):
-        self.create_db("input.db")
-        self.clean_out()
+        with self.open_session("input.db") as session:
+            controller = SearchViewService(session=session)
+            controller.truncate()
+            self.assertEqual(controller.count(), 0)
 
-        connection = DbConnection("input.db")
-
-        controller = SearchViewService(connection=connection)
-        controller.truncate()
-        self.assertEqual(controller.count(), 0)
-
-        view_id = controller.get()
-        self.assertTrue(view_id is not None)
+            view = controller.get()
+            self.assertIsNotNone(view)
 
     def test_session_usage(self):
-        self.create_db("input.db")
-        self.clean_out()
-
-        engine = create_engine("sqlite:///input.db")
-        with Session(engine) as session:
+        with self.open_session("input.db") as session:
             controller = SearchViewService(session=session)
             controller.truncate()
             view = controller.get()

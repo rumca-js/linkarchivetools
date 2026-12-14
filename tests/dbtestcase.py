@@ -5,7 +5,7 @@ from pathlib import Path
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from linkarchivetools.model import UserConfigService
+from linkarchivetools.model import Entries, UserConfigService
 from linkarchivetools.dbupdate import DbUpdate
 
 from linkarchivetools.utils.reflected import (
@@ -137,6 +137,14 @@ class DbTestCase(unittest.TestCase):
                     session.commit()
         finally:
             engine.dispose()
+
+    def add_entry(self, session, link="https://google.com", **extra):
+        """Insert an entry via ``Entries`` service and return the ORM instance."""
+        entries = Entries(session=session)
+        entry_json = {"link": link, **extra}
+        new_id = entries.add(entry_json=entry_json)
+        self.assertIsNotNone(new_id)
+        return entries.get(id=new_id)
 
     def add_user(self, file_name, username="testuser", password="testpassword"):
         with self.open_session(file_name) as session:

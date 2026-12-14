@@ -1,189 +1,130 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import Session
-
-from linkarchivetools.model import (
-   DbConnection,
-   Sources,
-   SourceDataService,
-)
+from linkarchivetools.model import SourceDataService, Sources
 
 from .dbtestcase import DbTestCase
 
 
 class SourcesTest(DbTestCase):
-    def test_constructor(self):
+    def setUp(self):
         self.create_db("input.db")
         self.clean_out()
 
-        connection = DbConnection("input.db")
-
-        sources = Sources(connection=connection)
-        sources.truncate()
-
-        self.assertEqual(sources.count(), 0)
+    def test_constructor(self):
+        with self.open_session("input.db") as session:
+            sources = Sources(session=session)
+            sources.truncate()
+            self.assertEqual(sources.count(), 0)
 
     def test_set(self):
-        self.create_db("input.db")
-        self.clean_out()
+        with self.open_session("input.db") as session:
+            sources = Sources(session=session)
+            sources.truncate()
 
-        connection = DbConnection("input.db")
-
-        sources = Sources(connection=connection)
-        sources.truncate()
-
-        source_url = "https://google.com"
-
-        source_id = sources.set(source_url=source_url)
-        self.assertTrue(source_id is not None)
-        self.assertEqual(sources.count(), 1)
-
-        source = sources.get(source_id)
-        self.assertTrue(source is not None)
+            source_id = sources.set(source_url="https://google.com")
+            self.assertIsNotNone(source_id)
+            self.assertEqual(sources.count(), 1)
+            self.assertIsNotNone(sources.get(source_id))
 
     def test_set__title(self):
-        self.create_db("input.db")
-        self.clean_out()
+        with self.open_session("input.db") as session:
+            sources = Sources(session=session)
+            sources.truncate()
 
-        connection = DbConnection("input.db")
+            source_id = sources.set(
+                source_url="https://google.com",
+                source_properties={"title": "Googly Title"},
+            )
+            self.assertIsNotNone(source_id)
+            self.assertEqual(sources.count(), 1)
 
-        sources = Sources(connection=connection)
-        sources.truncate()
-
-        source_url = "https://google.com"
-        source_properties = {"title" : "Googly Title"}
-
-        source_id = sources.set(source_url=source_url, source_properties=source_properties)
-        self.assertTrue(source_id is not None)
-        self.assertEqual(sources.count(), 1)
-
-        source = sources.get(source_id)
-        self.assertTrue(source is not None)
-        self.assertEqual(source.title, "Googly Title")
+            source = sources.get(source_id)
+            self.assertIsNotNone(source)
+            self.assertEqual(source.title, "Googly Title")
 
     def test_set__source_type(self):
-        self.create_db("input.db")
-        self.clean_out()
+        with self.open_session("input.db") as session:
+            sources = Sources(session=session)
+            sources.truncate()
 
-        connection = DbConnection("input.db")
+            source_id = sources.set(
+                source_url="https://google.com", source_type="RSS"
+            )
+            self.assertIsNotNone(source_id)
+            self.assertEqual(sources.count(), 1)
 
-        sources = Sources(connection=connection)
-        sources.truncate()
-
-        source_url = "https://google.com"
-
-        source_id = sources.set(source_url=source_url, source_type="RSS")
-        self.assertTrue(source_id is not None)
-        self.assertEqual(sources.count(), 1)
-
-        source = sources.get(source_id)
-        self.assertTrue(source is not None)
-        self.assertEqual(source.source_type, "RSS")
+            source = sources.get(source_id)
+            self.assertIsNotNone(source)
+            self.assertEqual(source.source_type, "RSS")
 
     def test_delete(self):
-        self.create_db("input.db")
-        self.clean_out()
+        with self.open_session("input.db") as session:
+            sources = Sources(session=session)
+            sources.truncate()
 
-        connection = DbConnection("input.db")
-
-        sources = Sources(connection=connection)
-        sources.truncate()
-
-        source_url = "https://google.com"
-        source_properties = {}
-
-        source_id = sources.set(source_url=source_url, source_properties=source_properties)
-        self.assertTrue(source_id is not None)
-
-        sources.delete(id = source_id)
+            source_id = sources.set(
+                source_url="https://google.com", source_properties={}
+            )
+            self.assertIsNotNone(source_id)
+            sources.delete(id=source_id)
 
     def test_enable(self):
-        self.create_db("input.db")
-        self.clean_out()
+        with self.open_session("input.db") as session:
+            sources = Sources(session=session)
+            sources.truncate()
 
-        connection = DbConnection("input.db")
+            source_id = sources.set(source_url="https://google.com")
+            self.assertIsNotNone(source_id)
+            self.assertEqual(sources.count(), 1)
 
-        sources = Sources(connection=connection)
-        sources.truncate()
+            source = sources.get(source_id)
+            self.assertIsNotNone(source)
 
-        source_url = "https://google.com"
+            sources.disable(source)
+            sources.enable(source)
 
-        source_id = sources.set(source_url=source_url)
-
-        self.assertTrue(source_id is not None)
-        self.assertEqual(sources.count(), 1)
-
-        source = sources.get(source_id)
-        self.assertTrue(source is not None)
-
-        sources.disable(source)
-
-        # call function
-        sources.enable(source)
-
-        source = sources.get(source_id)
-        self.assertTrue(source.enabled)
+            source = sources.get(source_id)
+            self.assertTrue(source.enabled)
 
     def test_disable(self):
-        self.create_db("input.db")
-        self.clean_out()
+        with self.open_session("input.db") as session:
+            sources = Sources(session=session)
+            sources.truncate()
 
-        connection = DbConnection("input.db")
+            source_id = sources.set(source_url="https://google.com")
+            self.assertIsNotNone(source_id)
+            self.assertEqual(sources.count(), 1)
 
-        sources = Sources(connection=connection)
-        sources.truncate()
+            source = sources.get(source_id)
+            self.assertIsNotNone(source)
 
-        source_url = "https://google.com"
+            sources.disable(source)
 
-        source_id = sources.set(source_url=source_url)
-
-        self.assertTrue(source_id is not None)
-        self.assertEqual(sources.count(), 1)
-
-        source = sources.get(source_id)
-        self.assertTrue(source is not None)
-
-        # call function
-        sources.disable(source)
-
-        source = sources.get(source_id)
-        self.assertFalse(source.enabled)
+            source = sources.get(source_id)
+            self.assertFalse(source.enabled)
 
     def test_error(self):
-        self.create_db("input.db")
-        self.clean_out()
+        with self.open_session("input.db") as session:
+            sources = Sources(session=session)
+            sources.truncate()
 
-        connection = DbConnection("input.db")
+            sd_controller = SourceDataService(session=session)
+            self.assertEqual(sd_controller.count(), 0)
 
-        sources = Sources(connection=connection)
-        sources.truncate()
+            source_id = sources.set(source_url="https://google.com")
+            self.assertIsNotNone(source_id)
+            self.assertEqual(sources.count(), 1)
 
-        sd_controller = SourceDataService(connection=connection)
+            source = sources.get(source_id)
+            self.assertIsNotNone(source)
 
-        source_url = "https://google.com"
-
-        self.assertEqual(sd_controller.count(), 0)
-
-        source_id = sources.set(source_url=source_url)
-
-        self.assertTrue(source_id is not None)
-        self.assertEqual(sources.count(), 1)
-
-        source = sources.get(source_id)
-        self.assertTrue(source is not None)
-
-        # call function
-        sources.error(source)
-
-        self.assertEqual(sd_controller.count(), 1)
+            sources.error(source)
+            self.assertEqual(sd_controller.count(), 1)
 
     def test_session_usage(self):
-        self.create_db("input.db")
-        self.clean_out()
-
-        engine = create_engine("sqlite:///input.db")
-        with Session(engine) as session:
+        with self.open_session("input.db") as session:
             sources = Sources(session=session)
-            source_id = sources.set("https://example.com", {"title": "Example"}, source_type="RSS")
+            source_id = sources.set(
+                "https://example.com", {"title": "Example"}, source_type="RSS"
+            )
             session.commit()
 
             self.assertEqual(sources.count(), 1)
