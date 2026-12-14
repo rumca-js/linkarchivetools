@@ -1,6 +1,12 @@
-from .basetable import BaseTable
+from sqlalchemy import select
 
-class ConfigurationEntryService(BaseTable):
+from .definitions import ConfigurationEntry
+from .ormservice import OrmService
+
+
+class ConfigurationEntryService(OrmService):
+    model_class = ConfigurationEntry
+
     DISPLAY_STYLE_LIGHT = "style-light"
     DISPLAY_STYLE_DARK = "style-dark"
 
@@ -21,30 +27,28 @@ class ConfigurationEntryService(BaseTable):
     CONFIGURATION_GALLERY = "Gallery"
     CONFIGURATION_SEARCH_ENGINE = "Search Engine"
 
-    def __init__(self, connection):
-        self.connection = connection
-        self.set_table("configurationentry")
+    def get(self, id=None):
+        """Return the row for ``id`` or the singleton configuration entry, creating it if absent."""
+        if id is not None:
+            return super().get(id)
 
-    def get(self):
-        table = self.get_table()
-        for row in table.get_where():
+        row = self.session.scalar(select(ConfigurationEntry).limit(1))
+        if row is not None:
             return row
 
-        json_data = {}
-        table.insert_json_data(json_data)
-
-        for row in table.get_where():
-            return row
-
-    def truncate(self):
-        self.get_table().truncate()
-
-    def count(self):
-        return self.get_table().count()
+        instance = ConfigurationEntry()
+        self.session.add(instance)
+        self._finish_write()
+        self.session.refresh(instance)
+        return instance
 
     def update(self, json_data):
+        """Update fields on the singleton configuration entry."""
         config_entry = self.get()
-        return self.get_table().update_json_data(id=config_entry.id, json_data=json_data)
+        for key, value in json_data.items():
+            setattr(config_entry, key, value)
+        self._finish_write()
+        return config_entry
 
 
 # Module-level definitions for DISPLAY_STYLE, ACCESS_TYPE, DISPLAY_TYPE, and CONFIGURATION presets

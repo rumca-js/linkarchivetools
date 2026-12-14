@@ -1,4 +1,6 @@
 from pathlib import Path
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
 
 from linkarchivetools.model import (
    DbConnection,
@@ -38,3 +40,35 @@ class ConfigurationEntryTest(DbTestCase):
         self.assertEqual(controller.count(), 0)
 
         db_update.close()
+
+    def test_get_and_update_with_session(self):
+        engine = create_engine("sqlite:///input.db")
+        with Session(engine) as session:
+            controller = ConfigurationEntryService(session=session)
+            controller.truncate()
+            self.assertEqual(controller.count(), 0)
+
+            entry = controller.get()
+            self.assertIsNotNone(entry.id)
+            self.assertEqual(controller.count(), 1)
+
+            controller.update({"track_user_navigation": False, "instance_title": "Init"})
+            session.commit()
+
+        with Session(engine) as session:
+            controller = ConfigurationEntryService(session=session)
+            entry = controller.get()
+            self.assertFalse(entry.track_user_navigation)
+            self.assertEqual(entry.instance_title, "Init")
+
+            controller.update({"track_user_navigation": True, "instance_title": "Archive"})
+            session.commit()
+
+        with Session(engine) as session:
+            controller = ConfigurationEntryService(session=session)
+            entry = controller.get()
+            self.assertTrue(entry.track_user_navigation)
+            self.assertEqual(entry.instance_title, "Archive")
+            self.assertEqual(controller.get(entry.id).id, entry.id)
+
+        engine.dispose()

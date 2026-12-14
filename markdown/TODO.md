@@ -1,42 +1,46 @@
- - after task is done move it to "DONE" section
+> Note: After a task is done, move it to the `DONE` section.
 
 # Project Backlog and Architectural TODOs
 
-## Architectural Refactoring
- - remove job? - to remove not bookmarks, not permanents, not votes
+## Service & ORM Migration
 
- - DB2JSON - provide export daily, yearly, notime (for bookmarks, news)
- - how can we speed up unit tests?
- - unit tests should clean up test files (no stray databases)
- - check if classes in /home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model should be upated judging from the use of table in  linkguerilla /home/hunter/WorkDir/git/linkguerilla
-
-- verify if definitions.py is missing fields, or if any is redundant
-
-- perform code analysis of each conversion classes (check against linkguerilla)
-- 
-- Consolidate business logic:
-  - Resolve division between linkarchivetools/model/ controllers and linkarchivetools/utils/reflected.py
-  - Refactored model operations should utilize consistent declarative mappings rather than mixed reflection
-
-- Share business/domain services with linkguerilla:
-  - [ ] Migrate the remaining services in dependency-aware groups, handling multi-table operations and transaction boundaries explicitly.
-  - [ ] Update linkguerilla to use the shared linkarchivetools services instead of implementing duplicate business/domain operations; retain direct mapped-class use where it is appropriate for application-specific queries.
-  - [ ] Document service/session ownership and supported APIs, and verify linkguerilla integration before deprecating its old service or connection paths.
+- **Share business/domain services with `linkguerilla`:**
+  - [ ] Update `linkguerilla` to use the shared `linkarchivetools` services instead of implementing duplicate business/domain operations; retain direct mapped-class use where appropriate for application-specific queries.
+  - [ ] Document service/session ownership and supported APIs, and verify `linkguerilla` integration before deprecating old service or connection paths.
   - [ ] After consumers have migrated, deprecate reflection-based table access in business services; retain reflection utilities for import/export/backup/update operations on unknown or older schemas.
   - [ ] Audit external consumers before removing `DbConnection` or any reflected service API; remove only in a planned breaking release if compatibility requires it.
 
-- Modernize database session management:
-  - Replace DBConnection wrapper (which combines raw engine and connection instances) with standard SQLAlchemy session factory pattern
+- **Consolidate business logic:**
+  - [ ] Mark `linkarchivetools/utils/reflected.py` as deprecated?
+  - [ ] Ensure refactored model operations utilize consistent declarative mappings rather than mixed reflection.
 
-- CLI entrypoint consolidation:
-  - Migrate root-level wrapper scripts (backup.py, db2feeds.py, db2json.py, dbanalyzer.py, dbmerge.py, dbupdate.py, json2db.py) to pyproject.toml CLI console_scripts
+- **Modernize database session management:**
+  - [ ] Replace `DbConnection` wrapper (which combines raw engine and connection instances) with a standard SQLAlchemy session factory pattern.
 
-- Table grouping unification:
-  - Reconcile table categories in tableconfig.py to align backup sets, dynamic sets, and truncation routines
+## Database & Model Cleanup
+
+- [ ] Check if classes in `linkarchivetools/model` should be updated judging from table usage in `linkguerilla` (`/home/hunter/WorkDir/git/linkguerilla`).
+- [ ] Verify if `linkarchivetools/model/definitions.py` is missing fields or if any are redundant.
+- [ ] Perform code analysis of each conversion class (check against `linkguerilla`).
+- [ ] Reconcile table categories in `linkarchivetools/tableconfig.py` to align backup sets, dynamic sets, and truncation routines.
+
+## Features & CLI
+
+- [ ] Remove job? — remove entries that are not bookmarks, not permanent, and have no votes.
+- [ ] `db2json`: provide export modes `daily`, `yearly`, and `notime` (for bookmarks and news).
+- [ ] Migrate root-level wrapper scripts (`backup.py`, `db2feeds.py`, `db2json.py`, `dbanalyzer.py`, `dbmerge.py`, `dbupdate.py`, `json2db.py`) to `pyproject.toml` CLI `console_scripts`.
+
+## Testing
+
+- [ ] Investigate how to speed up unit tests.
+- [ ] Ensure unit tests clean up test files (no stray `.db` / `.json` databases in the repository root).
 
 # DONE
-  - [x] move fields from ConfigurationEntry to UserConfig
-  - [x] models/definitions.py - age classification is in UserConfig
-  - [x] Define the public service API that linkguerilla will consume; keep `model/definitions.py` as the canonical schema and make service methods operate on its mapped classes.
-  - [x] Add an ORM service/repository base that accepts a caller-owned SQLAlchemy `Session`; leave the current reflection-based `BaseTable` available during migration.
-  - [x] Migrate a small set of services first (`AppLoggingService`, `BackgroundJobService`, and `BlockEntryService`), preserving their public methods where practical.
+
+- [x] Move fields from `ConfigurationEntry` to `UserConfig`.
+- [x] `model/definitions.py` — age classification is in `UserConfig`.
+- [x] Define the public service API that `linkguerilla` will consume; keep `model/definitions.py` as the canonical schema and make service methods operate on its mapped classes.
+- [x] Add an ORM service/repository base (`OrmService`) that accepts a caller-owned SQLAlchemy `Session`; leave the current reflection-based `BaseTable` available during migration.
+- [x] Migrate initial services (`AppLoggingService`, `BackgroundJobService`, `BlockEntryService`) to `OrmService`, preserving public methods where practical.
+- [x] Migrate remaining domain services (`Entries`, `Sources`, `EntryVotes`, `EntryTagsService`, `SourceDataService`, `CheckLaterService`, `SocialDataService`, `EntryRulesService`, `SearchViewService`, `UserConfigService`, `EntryTransitionHistoryService`, `EntryVisitHistoryService`) to `OrmService`.
+- [x] Migrate `ConfigurationEntryService` to `OrmService`.
