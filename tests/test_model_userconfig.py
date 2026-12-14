@@ -70,3 +70,20 @@ class UserConfigTest(DbTestCase):
             self.assertIsNotNone(config_id)
             self.assertEqual(configs.count(), 1)
             self.assertEqual(configs.get_config(user_id).username, "bob")
+
+    def test_get_default_user(self):
+        self.create_db("input.db")
+        self.clean_out()
+
+        connection = DbConnection("input.db")
+        configs = UserConfigService(connection=connection)
+
+        default_user = configs.get_default_user()
+        self.assertIsNotNone(default_user)
+        self.assertEqual(default_user.username, UserConfigService.DEFAULT)
+        self.assertEqual(configs.count(), 1)
+        self.assertIsNotNone(configs.get_config(default_user.id))
+
+        same_user = configs.get_default_user()
+        self.assertEqual(same_user.id, default_user.id)
+        self.assertEqual(configs.count(), 1)

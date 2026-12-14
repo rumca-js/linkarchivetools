@@ -13,6 +13,16 @@ class UserConfigService(OrmService):
     def get_user(self, user_id):
         return self.session.get(User, user_id)
 
+    def get_default_user(self):
+        user = self.session.scalar(
+            select(User).where(User.username == self.DEFAULT).limit(1)
+        )
+        if not user:
+            user_id = self.add_user(username=self.DEFAULT)
+            self.add_config(user_id)
+            user = self.get_user(user_id)
+        return user
+
     def get_config(self, user_id):
         return self.session.scalar(
             select(UserConfig).where(UserConfig.user_id == user_id).limit(1)
