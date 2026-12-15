@@ -3,6 +3,8 @@
 # Project Backlog and Architectural TODOs
  - can we remove BaseTable, and DbConnection?
  - can we have some code that enabled WAL mode, initializes table correctly?
+ - should we move entrybuilder? sourcebuilder from linkguerilla?
+ - should we move job services?
 
 ## Service & ORM Migration
 
