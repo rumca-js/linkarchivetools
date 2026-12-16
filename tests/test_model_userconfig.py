@@ -67,3 +67,27 @@ class UserConfigTest(DbTestCase):
             same_user = configs.get_default_user()
             self.assertEqual(same_user.id, default_user.id)
             self.assertEqual(configs.count(), 1)
+
+    def test_get_default_config(self):
+        with self.open_session("input.db") as session:
+            configs = UserConfigService(session=session)
+
+            default_config = configs.get_default_config()
+            self.assertIsNotNone(default_config)
+            self.assertEqual(default_config.username, UserConfigService.DEFAULT)
+            self.assertEqual(configs.count(), 1)
+
+            same_config = configs.get_default_config()
+            self.assertEqual(same_config.id, default_config.id)
+            self.assertEqual(configs.count(), 1)
+
+    def test_get_default_config_creates_missing_config(self):
+        with self.open_session("input.db") as session:
+            configs = UserConfigService(session=session)
+            configs.add_user(username=UserConfigService.DEFAULT)
+            self.assertEqual(configs.count(), 0)
+
+            default_config = configs.get_default_config()
+            self.assertIsNotNone(default_config)
+            self.assertEqual(default_config.username, UserConfigService.DEFAULT)
+            self.assertEqual(configs.count(), 1)

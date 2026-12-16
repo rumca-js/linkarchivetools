@@ -28,6 +28,14 @@ class UserConfigService(OrmService):
             select(UserConfig).where(UserConfig.user_id == user_id).limit(1)
         )
 
+    def get_default_config(self):
+        user = self.get_default_user()
+        config = self.get_config(user.id)
+        if not config:
+            self.add_config(user.id)
+            config = self.get_config(user.id)
+        return config
+
     def add_config(self, user_id):
         user = self.get_user(user_id)
         if not user:
