@@ -28,11 +28,7 @@ logger = logging.getLogger(__name__)
 
 
 def read_line_things(input_text):
-    sources = [
-        line.strip()
-        for line in input_text.splitlines()
-        if line.strip()
-    ]
+    sources = [line.strip() for line in input_text.splitlines() if line.strip()]
 
     sources = set(sources)
     sources = list(sources)
@@ -44,7 +40,9 @@ class EntryRulesService(OrmService):
     model_class = EntryRules
 
     @staticmethod
-    def match_url_patterns(pattern_str: Optional[str], url: Optional[str]) -> Optional[str]:
+    def match_url_patterns(
+        pattern_str: Optional[str], url: Optional[str]
+    ) -> Optional[str]:
         """Return the first comma-separated regex pattern matching ``url`` (case-insensitive)."""
         if not pattern_str or not url:
             return None
@@ -100,7 +98,9 @@ class EntryRulesService(OrmService):
         if self.match_url_patterns(rule_row.trigger_rule_url, url):
             return True
 
-        if self._match_trigger_text(rule_row.trigger_text, title=title, description=description):
+        if self._match_trigger_text(
+            rule_row.trigger_text, title=title, description=description
+        ):
             return True
 
         return False
@@ -180,12 +180,22 @@ class EntryRulesService(OrmService):
                 rule_row,
                 url=entry.get("link") if isinstance(entry, dict) else entry.link,
                 source=source,
-                title=entry.get("title") if isinstance(entry, dict) else getattr(entry, "title", None),
-                description=entry.get("description") if isinstance(entry, dict) else getattr(entry, "description", None),
+                title=(
+                    entry.get("title")
+                    if isinstance(entry, dict)
+                    else getattr(entry, "title", None)
+                ),
+                description=(
+                    entry.get("description")
+                    if isinstance(entry, dict)
+                    else getattr(entry, "description", None)
+                ),
             ):
                 matched = True
-            if not matched and url and self.is_entry_rule_triggered(
-                rule_row, url=url, source=source
+            if (
+                not matched
+                and url
+                and self.is_entry_rule_triggered(rule_row, url=url, source=source)
             ):
                 matched = True
 
@@ -195,7 +205,15 @@ class EntryRulesService(OrmService):
 
         return result
 
-    def add_entry_rule(self, entry_rule_url, block=True, trust=False, properties=None, name=None, source_id=None):
+    def add_entry_rule(
+        self,
+        entry_rule_url,
+        block=True,
+        trust=False,
+        properties=None,
+        name=None,
+        source_id=None,
+    ):
         existing = self.session.scalar(
             select(EntryRules)
             .where(EntryRules.trigger_rule_url == entry_rule_url)

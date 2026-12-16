@@ -17,9 +17,7 @@ class BlockEntryService(OrmService):
 
     def get_entry(self, domain_only_url):
         return self.session.scalar(
-            select(BlockEntry)
-            .where(BlockEntry.url == domain_only_url)
-            .limit(1)
+            select(BlockEntry).where(BlockEntry.url == domain_only_url).limit(1)
         )
 
     def add(self, url):
