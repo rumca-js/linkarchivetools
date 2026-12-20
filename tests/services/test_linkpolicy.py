@@ -100,3 +100,45 @@ class LinkPolicyTest(DbTestCase):
             self.assertEqual(
                 entry_blocked, (False, "URL blocked by block entry 'tracker.bad'.")
             )
+
+    def test_evaluate_url_ignores_disabled_rule(self):
+        with self.open_session("input.db") as session:
+            cfg = ConfigurationEntryService(session=session).update(
+                {"accept_domain_links": True, "accept_non_domain_links": True}
+            )
+            rules = EntryRulesService(session=session)
+            rules.add_entry_rule(
+                r".*disabled-block\.org.*",
+                block=True,
+                name="DisabledBlockRule",
+                properties={"enabled": False},
+            )
+
+            res = LinkPolicyService(session=session, config=cfg).evaluate_url(
+                "https://disabled-block.org/home"
+            )
+            self.assertTrue(res.allowed)
+            self.assertIsNone(res.rejection_reason)
+            self.assertEqual(res.matching_rules, [])
+
+    def test_evaluate_url_both_rule_and_block_entry(self):
+        with self.open_session("input.db") as session:
+            cfg = ConfigurationEntryService(session=session).update(
+                {"accept_domain_links": True, "accept_non_domain_links": True}
+            )
+            rules = EntryRulesService(session=session)
+            rules.add_entry_rule(
+                r".*spamdomain\.com.*",
+                block=True,
+                name="SpamRule",
+                properties={"auto_tag": "spam"},
+            )
+            BlockEntryService(session=session).add("spamdomain.com")
+
+            res = LinkPolicyService(session=session, config=cfg).evaluate_url(
+                "https://spamdomain.com/buy"
+            )
+            self.assertFalse(res.allowed)
+            self.assertEqual(res.rejection_reason, "URL blocked by entry rule 'SpamRule'.")
+            self.assertEqual(len(res.matching_rules), 1)
+            self.assertEqual(len(res.matching_block_entries), 1)

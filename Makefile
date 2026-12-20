@@ -6,6 +6,7 @@ test:
 build:
 	poetry build
 
+# poetry config pypi-token.pypi pypi-your-new-token-here
 publish:
 	poetry publish
 
