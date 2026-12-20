@@ -2,7 +2,7 @@ from datetime import datetime
 
 from linkarchivetools.services import BackgroundJobService
 
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class BackgroundJobTest(DbTestCase):

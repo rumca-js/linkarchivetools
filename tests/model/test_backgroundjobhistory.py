@@ -2,7 +2,7 @@ from sqlalchemy import func, select
 
 from linkarchivetools.model import BackgroundJobHistory
 
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class BackgroundJobHistoryTest(DbTestCase):

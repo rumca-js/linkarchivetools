@@ -1,6 +1,6 @@
 from linkarchivetools.services import EntryVotes
 
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class EntryVotesTest(DbTestCase):

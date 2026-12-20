@@ -2,7 +2,7 @@ from linkarchivetools.model import (
    DbConnection,
 )
 
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class DbConnectionTest(DbTestCase):

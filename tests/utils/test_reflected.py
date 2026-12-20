@@ -5,7 +5,7 @@ from linkarchivetools.utils.reflected import (
    ReflectedSourceTable,
    ReflectedConfigurationEntry,
 )
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class UtilsReflectedEntryTableTest(DbTestCase):

@@ -1,6 +1,6 @@
 from linkarchivetools.services import SearchViewService
 
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class SearchViewTest(DbTestCase):

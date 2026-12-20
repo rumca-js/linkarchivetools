@@ -1,6 +1,6 @@
 from linkarchivetools.services import SocialDataService
 
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class SocialDataTest(DbTestCase):

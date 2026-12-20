@@ -1,6 +1,6 @@
 from linkarchivetools.services import BlockEntryService
 
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class BlockEntryTest(DbTestCase):

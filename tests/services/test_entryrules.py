@@ -1,7 +1,7 @@
 from linkarchivetools.services import EntryRulesService
 from linkarchivetools.model.definitions import SourcesTable
 
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class EntryRulesTest(DbTestCase):

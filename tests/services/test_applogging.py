@@ -1,6 +1,6 @@
 from linkarchivetools.services import AppLoggingService
 
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class AppLoggingTest(DbTestCase):

@@ -4,7 +4,7 @@ from linkarchivetools.services import (
     EntryVisitHistoryService,
 )
 
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class EntryTransitionHistoryServiceTest(DbTestCase):

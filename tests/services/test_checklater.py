@@ -1,6 +1,6 @@
 from linkarchivetools.services import CheckLaterService
 
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class CheckLaterTest(DbTestCase):

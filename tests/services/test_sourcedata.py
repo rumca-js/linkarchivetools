@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 from linkarchivetools.services import SourceDataService, Sources
 
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class SourceDataTest(DbTestCase):

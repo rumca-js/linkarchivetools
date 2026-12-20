@@ -1,6 +1,6 @@
 from linkarchivetools.services import UserConfigService
 
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class UserConfigTest(DbTestCase):

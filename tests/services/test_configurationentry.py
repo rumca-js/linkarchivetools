@@ -3,7 +3,7 @@ from pathlib import Path
 from linkarchivetools.services import ConfigurationEntryService
 from linkarchivetools.dbupdate import DbUpdate
 
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class ConfigurationEntryTest(DbTestCase):

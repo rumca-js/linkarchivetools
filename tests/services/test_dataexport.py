@@ -12,7 +12,7 @@ from linkarchivetools.services import (
     DataExportService,
 )
 
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class DataExportServiceTest(DbTestCase):

@@ -6,7 +6,7 @@ from linkarchivetools.services import (
     LinkPolicyService,
 )
 
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class LinkPolicyTest(DbTestCase):

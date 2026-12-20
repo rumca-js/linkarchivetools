@@ -1,6 +1,6 @@
 from linkarchivetools.services import EntryTagsService
 
-from .dbtestcase import DbTestCase
+from ..dbtestcase import DbTestCase
 
 
 class EntryTagsTest(DbTestCase):
