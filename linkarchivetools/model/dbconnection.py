@@ -42,7 +42,6 @@ class DbConnection(object):
         return engine
 
     def truncate(self):
-        from .basetable import BaseTable
         table_names = get_tables()
 
         reflected_table = ReflectedTable(engine=self.engine, connection=self.connection)
