@@ -112,9 +112,7 @@ class Entries(OrmService):
         self.session.execute(
             sa_delete(EntryCompactedTags).where(EntryCompactedTags.entry_id == id)
         )
-        self.session.execute(
-            sa_delete(ReadLater).where(ReadLater.entry_id == id)
-        )
+        self.session.execute(sa_delete(ReadLater).where(ReadLater.entry_id == id))
 
         entry = self.get(id)
         if entry:

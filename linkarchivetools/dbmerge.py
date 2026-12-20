@@ -6,8 +6,8 @@ from sqlalchemy import create_engine
 import argparse
 
 from .utils.reflected import (
-   ReflectedEntryTable,
-   EntryCopier,
+    ReflectedEntryTable,
+    EntryCopier,
 )
 
 
@@ -82,7 +82,7 @@ class DbMerge(object):
             if not dst_table.exists(link=entry.link):
                 self.convert_entry(entry)
             elif self.verbose:
-                destination_entries = dst_table.get_where({"link" : entry.link})
+                destination_entries = dst_table.get_where({"link": entry.link})
                 for destination_entry in destination_entries:
                     self.fill_blanks(entry, destination_entry, dst_table)
                 print(f"Entry {entry.link} is already present")
@@ -92,28 +92,32 @@ class DbMerge(object):
             print(f"Converting entry {entry.link}")
 
         copier = EntryCopier(
-                             src_engine=self.src_engine,
-                             src_connection=self.src_connection,
-                             dst_engine = self.dst_engine,
-                             dst_connection=self.dst_connection) 
+            src_engine=self.src_engine,
+            src_connection=self.src_connection,
+            dst_engine=self.dst_engine,
+            dst_connection=self.dst_connection,
+        )
         copier.copy_entry(entry)
 
     def fill_blanks(self, source_entry, destination_entry, destination_table):
-        if (not self.is_entry_attribute_set(destination_entry, "thumbnail") and
-           self.is_entry_attribute_set(source_entry, "thumbnail")):
-               data = {}
-               data["thumbnail"] = source_entry.thumbnail
-               destination_table.update_json_data(id=destination_entry.id, json_data=data)
-        if (not self.is_entry_attribute_set(destination_entry, "title") and
-           self.is_entry_attribute_set(source_entry, "title")):
-               data = {}
-               data["title"] = source_entry.title
-               destination_table.update_json_data(id=destination_entry.id, json_data=data)
-        if (not self.is_entry_attribute_set(destination_entry, "description") and
-           self.is_entry_attribute_set(source_entry, "description")):
-               data = {}
-               data["description"] = source_entry.description
-               destination_table.update_json_data(id=destination_entry.id, json_data=data)
+        if not self.is_entry_attribute_set(
+            destination_entry, "thumbnail"
+        ) and self.is_entry_attribute_set(source_entry, "thumbnail"):
+            data = {}
+            data["thumbnail"] = source_entry.thumbnail
+            destination_table.update_json_data(id=destination_entry.id, json_data=data)
+        if not self.is_entry_attribute_set(
+            destination_entry, "title"
+        ) and self.is_entry_attribute_set(source_entry, "title"):
+            data = {}
+            data["title"] = source_entry.title
+            destination_table.update_json_data(id=destination_entry.id, json_data=data)
+        if not self.is_entry_attribute_set(
+            destination_entry, "description"
+        ) and self.is_entry_attribute_set(source_entry, "description"):
+            data = {}
+            data["description"] = source_entry.description
+            destination_table.update_json_data(id=destination_entry.id, json_data=data)
 
     def is_entry_attribute_set(self, entry, attribute):
         attribute = getattr(entry, attribute, None)
@@ -126,7 +130,7 @@ class DbMerge(object):
 class DbMergeParser(object):
     def parse(self):
         parser = argparse.ArgumentParser(description="Databases merge program")
-        parser.add_argument("--input-dbs", default="", help="DBs to be scanned. Delim ,")
+        parser.add_argument( "--input-dbs", default="", help="DBs to be scanned. Delim ," )
         parser.add_argument("--output-db", default="feeds.db", help="DB to be produced")
 
         args = parser.parse_args()

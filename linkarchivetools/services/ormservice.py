@@ -56,9 +56,7 @@ class OrmService:
         return self.session.get(self.model_class, id)
 
     def count(self):
-        return self.session.scalar(
-            select(func.count()).select_from(self.model_class)
-        )
+        return self.session.scalar(select(func.count()).select_from(self.model_class))
 
     def truncate(self):
         self.session.execute(delete(self.model_class))

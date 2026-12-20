@@ -12,11 +12,7 @@ import argparse
 
 from sqlalchemy import create_engine
 from .serializers import entry_to_json
-from .utils.reflected import (
-    ReflectedSocialData,
-    ReflectedUserTags,
-    ReflectedEntryTable
-)
+from .utils.reflected import ReflectedSocialData, ReflectedUserTags, ReflectedEntryTable
 
 
 def print_time_diff(start_time):
@@ -146,10 +142,8 @@ class Db2JSONParser(object):
         parser = argparse.ArgumentParser(description="Database to JSON files converter")
         parser.add_argument("--db", default="places.db", help="DB to be scanned")
         parser.add_argument("--output-dir", default="json", help="Output directory")
-        parser.add_argument(
-            "--rows-max", default=1000, action="store_true", help="Number of rows per file"
-        )
-        parser.add_argument("-f", "--file-name-prefix", default="entries", help="file name prefix")
+        parser.add_argument( "--rows-max", default=1000, action="store_true", help="Number of rows per file", )
+        parser.add_argument( "-f", "--file-name-prefix", default="entries", help="file name prefix" )
         parser.add_argument("-v", "--verbosity", help="Verbosity level")
 
         args = parser.parse_args()

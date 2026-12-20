@@ -165,9 +165,7 @@ class Sources(OrmService):
     def exists(self, source_url):
         return (
             self.session.scalar(
-                select(SourcesTable.id)
-                .where(SourcesTable.url == source_url)
-                .limit(1)
+                select(SourcesTable.id).where(SourcesTable.url == source_url).limit(1)
             )
             is not None
         )

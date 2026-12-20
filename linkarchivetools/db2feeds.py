@@ -116,7 +116,9 @@ class Db2Feeds(object):
         if len(feeds) == 0:
             if self.read_internet_links:
                 if self.remote_server:
-                    url_ex = RemoteUrl(remote_server_location=self.remote_server, url=entry.link)
+                    url_ex = RemoteUrl(
+                        remote_server_location=self.remote_server, url=entry.link
+                    )
                     url_ex.get_response()
                     feeds.extend(url_ex.get_feeds())
 
@@ -164,21 +166,24 @@ class Db2Feeds(object):
         return data
 
     def copy_entry(self, entry, entry_table, data):
-        """
-        """
+        """ """
         new_entry_id = entry_table.insert_json(data)
         self.copy_tags(entry, new_entry_id)
         self.copy_social_data(entry, new_entry_id)
 
     def copy_tags(self, entry, new_entry_id):
-        source_entry_compacted_tags = ReflectedEntryCompactedTags(self.engine, self.connection)
+        source_entry_compacted_tags = ReflectedEntryCompactedTags(
+            self.engine, self.connection
+        )
         tags = source_entry_compacted_tags.get_tags(entry.id)
 
         entry_tag_data = {}
         for tag in tags:
             entry_tag_data["tag"] = tag
             entry_tag_data["entry_id"] = new_entry_id
-            destination_entry_compacted_tags = ReflectedEntryCompactedTags(self.new_engine, self.new_connection)
+            destination_entry_compacted_tags = ReflectedEntryCompactedTags(
+                self.new_engine, self.new_connection
+            )
             destination_entry_compacted_tags.insert_json_data(entry_tag_data)
 
     def copy_social_data(self, entry, new_entry_id):
@@ -189,7 +194,9 @@ class Db2Feeds(object):
                 del social_data["id"]
             social_data["entry_id"] = new_entry_id
 
-            destination_entry_social_data = ReflectedSocialData(self.new_engine, self.new_connection)
+            destination_entry_social_data = ReflectedSocialData(
+                self.new_engine, self.new_connection
+            )
             destination_entry_social_data.insert_json_data(social_data)
 
     def truncate_tables(self):
@@ -241,18 +248,14 @@ class Db2Feeds(object):
 
 class Db2FeedsParser(object):
     def parse(self):
-        parser = argparse.ArgumentParser(description="Database links to feeds converter program")
+        parser = argparse.ArgumentParser( description="Database links to feeds converter program" )
         parser.add_argument("--db", default="catalog.db", help="DB to be scanned")
         parser.add_argument("--output-db", help="File to be created")
-        parser.add_argument("--update-rss",action="store_true", help="Reads RSS to check it's title and properties")
-        parser.add_argument("--clean",action="store_true", help="If output db exists, then it is removed at start")
-        parser.add_argument("--read-internet-links",action="store_true", help="Reads entries to check if contains RSS. Without it only calculated RSS are returned")
-        parser.add_argument(
-            "--output-format",
-            default="LINES",
-            help="format of display. LINES, JSON, SQLITE",
-        )
-        parser.add_argument("--crawling-server", default="", help="Remote crawling server")
+        parser.add_argument( "--update-rss", action="store_true", help="Reads RSS to check it's title and properties", )
+        parser.add_argument( "--clean", action="store_true", help="If output db exists, then it is removed at start", )
+        parser.add_argument( "--read-internet-links", action="store_true", help="Reads entries to check if contains RSS. Without it only calculated RSS are returned", )
+        parser.add_argument( "--output-format", default="LINES", help="format of display. LINES, JSON, SQLITE", )
+        parser.add_argument( "--crawling-server", default="", help="Remote crawling server" )
 
         args = parser.parse_args()
 

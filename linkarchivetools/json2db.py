@@ -47,7 +47,15 @@ class JSON2Db(object):
     Performs actual conversion between from JSON to DB
     """
 
-    def __init__(self, input_file=None, input_dir=None, output_db=None, preserve_id=False, vote_threshold=None, verbose=False):
+    def __init__(
+        self,
+        input_file=None,
+        input_dir=None,
+        output_db=None,
+        preserve_id=False,
+        vote_threshold=None,
+        verbose=False,
+    ):
         self.input_file = input_file
         self.input_dir = input_dir
         self.output_db = output_db
@@ -100,7 +108,9 @@ class JSON2Db(object):
                     entry["id"] = row
 
                 if self.is_entry_to_be_added(entry):
-                    table = ReflectedEntryTable(engine=self.engine, connection=self.connection)
+                    table = ReflectedEntryTable(
+                        engine=self.engine, connection=self.connection
+                    )
                     if table.insert_json(entry) is not None:
                         if self.verbose:
                             print(
@@ -229,7 +239,11 @@ def main():
         print("Starting processing")
         start_time = time.time()
 
-        c = JSON2Db(input_file = parser.args.input_file, input_dir=parser.args.input_dir, output_db = parser.args.output_db)
+        c = JSON2Db(
+            input_file=parser.args.input_file,
+            input_dir=parser.args.input_dir,
+            output_db=parser.args.output_db,
+        )
         c.convert()
 
         print_time_diff(start_time)

@@ -5,6 +5,7 @@ This allows us to handle nested calls of generators without any problems.
 Provides JSON interface for tables.
 Provides easy methods to truncate, count, run sql code.
 """
+
 from datetime import datetime, time
 from sqlalchemy import (
     MetaData,
@@ -72,11 +73,7 @@ class ReflectedTable(object):
     def insert_json_data(self, table_name, json_data: dict):
         table = self.get_table(table_name)
 
-        stmt = (
-            insert(table)
-            .values(**json_data)
-            .returning(table.c.id)
-        )
+        stmt = insert(table).values(**json_data).returning(table.c.id)
 
         result = self.connection.execute(stmt)
         inserted_id = result.scalar_one()
@@ -183,11 +180,7 @@ class ReflectedGenericTable(object):
     def insert_json_data(self, json_data: dict):
         table = self.get_table()
 
-        stmt = (
-            insert(table)
-            .values(**json_data)
-            .returning(table.c.id)
-        )
+        stmt = insert(table).values(**json_data).returning(table.c.id)
 
         result = self.connection.execute(stmt)
         inserted_id = result.scalar_one()
@@ -198,11 +191,7 @@ class ReflectedGenericTable(object):
     def update_json_data(self, id, json_data):
         table = self.get_table()
 
-        stmt = (
-            update(table)
-            .where(table.c.id == id)
-            .values(**json_data)
-        )
+        stmt = update(table).where(table.c.id == id).values(**json_data)
 
         self.connection.execute(stmt)
         self.connection.commit()
@@ -221,12 +210,14 @@ class ReflectedGenericTable(object):
         result = self.connection.execute(stmt)
         return result.first()
 
-    def get_where(self,
-                  conditions_map: dict=None,
-                  conditions=None,
-                  order_by=None,
-                  limit:int|None=None,
-                  offset:int=0):
+    def get_where(
+        self,
+        conditions_map: dict = None,
+        conditions=None,
+        order_by=None,
+        limit: int | None = None,
+        offset: int = 0,
+    ):
         """
         @param conditions_map can be passed as {"name": "Test"}
         @param conditions can be passed as [destionation_table.c.rating > 5]
@@ -264,11 +255,9 @@ class ReflectedGenericTable(object):
         for row in result:
             yield row
 
-    def get_where_ex(self,
-                  conditions=None,
-                  order_by=None,
-                  limit:int|None=None,
-                  offset:int=0):
+    def get_where_ex(
+        self, conditions=None, order_by=None, limit: int | None = None, offset: int = 0
+    ):
         """
         @param conditions_map can be passed as {"name": "Test"}
         @param conditions can be passed as [destionation_table.c.rating > 5]
@@ -358,7 +347,7 @@ class ReflectedEntryTable(ReflectedGenericTable):
         return "linkdatamodel"
 
     def enhance_json(self, json_data):
-        #if not self.is_set(json_data, "link"):
+        # if not self.is_set(json_data, "link"):
         #    json_data["link"] = ""
         if not self.is_set(json_data, "source_url"):
             json_data["source_url"] = ""
@@ -370,17 +359,17 @@ class ReflectedEntryTable(ReflectedGenericTable):
             json_data["status_code"] = 0
         if not self.is_set(json_data, "contents_type"):
             json_data["contents_type"] = 0
-        if not self.is_set(json_data,"page_rating_contents"):
+        if not self.is_set(json_data, "page_rating_contents"):
             json_data["page_rating_contents"] = 0
-        if not self.is_set(json_data,"page_rating_visits"):
+        if not self.is_set(json_data, "page_rating_visits"):
             json_data["page_rating_visits"] = 0
-        if not self.is_set(json_data,"page_rating_votes"):
+        if not self.is_set(json_data, "page_rating_votes"):
             json_data["page_rating_votes"] = 0
-        if not self.is_set(json_data,"page_rating"):
+        if not self.is_set(json_data, "page_rating"):
             json_data["page_rating"] = 0
-        if not self.is_set(json_data,"age"):
+        if not self.is_set(json_data, "age"):
             json_data["age"] = 0
-        if not self.is_set(json_data,"manual_status_code"):
+        if not self.is_set(json_data, "manual_status_code"):
             json_data["manual_status_code"] = 0
         return json_data
 
@@ -392,7 +381,7 @@ class ReflectedEntryTable(ReflectedGenericTable):
 
         return self.insert_json_data(json_data)
 
-    def get_entries(self, limit:int|None=None, offset:int=0, page:int=None):
+    def get_entries(self, limit: int | None = None, offset: int = 0, page: int = None):
         destination_table = self.get_table()
 
         entries_select = select(destination_table)
@@ -412,7 +401,9 @@ class ReflectedEntryTable(ReflectedGenericTable):
         for entry in result:
             yield entry
 
-    def get_entries_good(self, limit:int|None=None, offset:int=0, page:int=None):
+    def get_entries_good(
+        self, limit: int | None = None, offset: int = 0, page: int = None
+    ):
         destination_table = self.get_table()
 
         entries_select = (
@@ -537,7 +528,7 @@ class ReflectedSourceTable(ReflectedGenericTable):
         result = self.connection.execute(stmt)
         return result.first()
 
-    def get_sources(self, limit:int|None=None, offset:int=0):
+    def get_sources(self, limit: int | None = None, offset: int = 0):
         destination_table = self.get_table()
 
         sources_select = select(destination_table)
@@ -553,43 +544,43 @@ class ReflectedSourceTable(ReflectedGenericTable):
             yield source
 
     def enhance_json(self, json_data):
-        #if not self.is_set(json_data, "url"):
+        # if not self.is_set(json_data, "url"):
         #    json_data["url"] = ""
-        if not self.is_set(json_data,"enabled"):
+        if not self.is_set(json_data, "enabled"):
             json_data["enabled"] = True
-        if not self.is_set(json_data,"source_type"):
+        if not self.is_set(json_data, "source_type"):
             json_data["source_type"] = ""
-        if not self.is_set(json_data,"title"):
+        if not self.is_set(json_data, "title"):
             json_data["title"] = ""
-        if not self.is_set(json_data,"category_name"):
+        if not self.is_set(json_data, "category_name"):
             json_data["category_name"] = ""
-        if not self.is_set(json_data,"subcategory_name"):
+        if not self.is_set(json_data, "subcategory_name"):
             json_data["subcategory_name"] = ""
-        if not self.is_set(json_data,"export_to_cms"):
+        if not self.is_set(json_data, "export_to_cms"):
             json_data["export_to_cms"] = False
-        if not self.is_set(json_data,"remove_after_days"):
+        if not self.is_set(json_data, "remove_after_days"):
             json_data["remove_after_days"] = 0
-        if not self.is_set(json_data,"language"):
+        if not self.is_set(json_data, "language"):
             json_data["language"] = ""
-        if not self.is_set(json_data,"favicon"):
+        if not self.is_set(json_data, "favicon"):
             json_data["favicon"] = ""
-        if not self.is_set(json_data,"age"):
+        if not self.is_set(json_data, "age"):
             json_data["age"] = 0
-        if not self.is_set(json_data,"xpath"):
+        if not self.is_set(json_data, "xpath"):
             json_data["xpath"] = ""
-        if not self.is_set(json_data,"fetch_period"):
+        if not self.is_set(json_data, "fetch_period"):
             json_data["fetch_period"] = 0
-        if not self.is_set(json_data,"auto_tag"):
+        if not self.is_set(json_data, "auto_tag"):
             json_data["auto_tag"] = ""
-        if not self.is_set(json_data,"entries_backgroundcolor_alpha"):
+        if not self.is_set(json_data, "entries_backgroundcolor_alpha"):
             json_data["entries_backgroundcolor_alpha"] = 0.0
-        if not self.is_set(json_data,"entries_backgroundcolor"):
+        if not self.is_set(json_data, "entries_backgroundcolor"):
             json_data["entries_backgroundcolor"] = 0.0
-        if not self.is_set(json_data,"entries_alpha"):
+        if not self.is_set(json_data, "entries_alpha"):
             json_data["entries_alpha"] = 0.0
-        if not self.is_set(json_data,"proxy_location"):
+        if not self.is_set(json_data, "proxy_location"):
             json_data["proxy_location"] = ""
-        if not self.is_set(json_data,"auto_update_favicon"):
+        if not self.is_set(json_data, "auto_update_favicon"):
             json_data["auto_update_favicon"] = False
 
         return json_data
@@ -627,7 +618,9 @@ class ReflectedSourceOperationalData(ReflectedGenericTable):
     def get_for_source(self, source_id):
         destination_table = self.get_table()
 
-        stmt = select(destination_table).where(destination_table.c.source_id == source_id)
+        stmt = select(destination_table).where(
+            destination_table.c.source_id == source_id
+        )
 
         result = self.connection.execute(stmt)
         return result.first()
@@ -801,8 +794,7 @@ class EntryCopier(object):
         self.dst_connection = dst_connection
 
     def copy_entry(self, entry):
-        """
-        """
+        """ """
         entry_table = ReflectedEntryTable(self.dst_engine, self.dst_connection)
         data = entry_table.row_to_json_data(entry)
         del data["id"]
@@ -813,23 +805,31 @@ class EntryCopier(object):
         return new_entry_id
 
     def copy_tags(self, entry, new_entry_id):
-        source_entry_compacted_tags = ReflectedEntryCompactedTags(self.src_engine, self.src_connection)
+        source_entry_compacted_tags = ReflectedEntryCompactedTags(
+            self.src_engine, self.src_connection
+        )
         tags = source_entry_compacted_tags.get_tags(entry.id)
 
         entry_tag_data = {}
         for tag in tags:
             entry_tag_data["tag"] = tag
             entry_tag_data["entry_id"] = new_entry_id
-            destination_entry_compacted_tags = ReflectedEntryCompactedTags(self.dst_engine, self.dst_connection)
+            destination_entry_compacted_tags = ReflectedEntryCompactedTags(
+                self.dst_engine, self.dst_connection
+            )
             destination_entry_compacted_tags.insert_json_data(entry_tag_data)
 
     def copy_social_data(self, entry, new_entry_id):
-        source_entry_social_data = ReflectedSocialData(self.src_engine, self.src_connection)
+        source_entry_social_data = ReflectedSocialData(
+            self.src_engine, self.src_connection
+        )
         social_data = source_entry_social_data.get_json(entry.id)
         if social_data:
             if "id" in social_data:
                 del social_data["id"]
             social_data["entry_id"] = new_entry_id
 
-            destination_entry_social_data = ReflectedSocialData(self.dst_engine, self.dst_connection)
+            destination_entry_social_data = ReflectedSocialData(
+                self.dst_engine, self.dst_connection
+            )
             destination_entry_social_data.insert_json_data(social_data)

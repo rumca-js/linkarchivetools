@@ -65,14 +65,14 @@ class SourceDataService(OrmService):
 
     def is_update_needed(self, source):
         """
-         - if there is no fetch data - it is time for update
-         - if it was fetched earlier than minute ago, it is not time for an update
-         - if last successful fetch was not in fetch_period, it is time to update
+        - if there is no fetch data - it is time for update
+        - if it was fetched earlier than minute ago, it is not time for an update
+        - if last successful fetch was not in fetch_period, it is time to update
 
-         Scenarios:
-          - youtube sometimes break RSS feeds for a long period of time. We can swamp
-            it with requests, might be too often
-          - there is some problem with RSS, should be fetched again, so consecutive check after 10 minutes could be benficial
+        Scenarios:
+         - youtube sometimes break RSS feeds for a long period of time. We can swamp
+           it with requests, might be too often
+         - there is some problem with RSS, should be fetched again, so consecutive check after 10 minutes could be benficial
         """
         if not source.enabled:
             return False
@@ -90,7 +90,9 @@ class SourceDataService(OrmService):
             min10 = 10 * 60
 
             diff_fetch = datetime.now() - date_fetched
-            if fetch_period_s > min10 and diff_fetch.total_seconds() < min10:  # 10 minutes
+            if (
+                fetch_period_s > min10 and diff_fetch.total_seconds() < min10
+            ):  # 10 minutes
                 return False
 
             date_successful_fetch = this_source_data.date_successful_fetch

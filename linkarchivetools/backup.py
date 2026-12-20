@@ -9,6 +9,7 @@ What to do:
  - if any table is affected run reindex on it
  - run reindex from time to time
 """
+
 import sys
 import os
 import subprocess
@@ -16,12 +17,18 @@ import argparse
 from pathlib import Path
 import time
 
-from sqlalchemy import create_engine, Column, String, Integer, MetaData, Table, text, LargeBinary, DateTime, select
+from sqlalchemy import (
+    create_engine,
+    Column,
+    Integer,
+    MetaData,
+    Table,
+    LargeBinary,
+    select,
+)
 from sqlalchemy.dialects.postgresql.types import BYTEA
 from sqlalchemy.orm import sessionmaker
 
-#from linkarchivetools.utils.reflected import *
-from linkarchivetools.utils.reflected import ReflectedTable
 from linkarchivetools.tableconfig import get_backup_tables, get_tables
 from linkarchivetools.dbupdate import DbUpdate
 
@@ -89,8 +96,14 @@ def run_pg_dump_backup(run_info):
     print("Running: {} @ {}".format(command_input, operating_dir))
 
     try:
-        result = subprocess.run(command_input, cwd=str(operating_dir), check=True, 
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        result = subprocess.run(
+            command_input,
+            cwd=str(operating_dir),
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
         print("Backup completed successfully.")
     except subprocess.CalledProcessError as e:
         print("An error occurred:", e)
@@ -109,14 +122,14 @@ def truncate_table(run_info, table):
 
     print("Truncating {}".format(table))
 
-    sql = f'TRUNCATE TABLE {table} CASCADE;'
+    sql = f"TRUNCATE TABLE {table} CASCADE;"
 
     command = [
-       'psql',
-       "-h", host,
-       "-U", user,
-       "-d", database,
-       '-c', sql,
+        "psql",
+        "-h", host,
+        "-U", user,
+        "-d", database,
+        "-c", sql,
     ]
 
     try:
@@ -137,14 +150,16 @@ def reset_table_index_sequence(run_info, table):
 
     print("Resetting sequence for table {}".format(table))
 
-    sql = f"SELECT setval('{table}_id_seq', COALESCE((SELECT MAX(id) FROM {table}), 1));"
+    sql = (
+        f"SELECT setval('{table}_id_seq', COALESCE((SELECT MAX(id) FROM {table}), 1));"
+    )
 
     command = [
-       'psql',
-       "-h", host,
-       "-U", user,
-       "-d", database,
-       '-c', sql,
+        "psql",
+        "-h", host,
+        "-U", user,
+        "-d", database,
+        "-c", sql,
     ]
 
     try:
@@ -169,7 +184,7 @@ def reset_tables_index_sequence(tablemapping, run_info):
         run_info["tables"] = tables
 
         for table in tables:
-            table = table.replace("instance_", workspace+"_")
+            table = table.replace("instance_", workspace + "_")
 
             if not reset_table_index_sequence(run_info, table):
                 print("Could not reset index in table")
@@ -186,11 +201,11 @@ def run_table_sql(run_info, table, sql):
     print("Call {} initiating".format(table))
 
     command = [
-       'psql',
-       "-h", host,
-       "-U", user,
-       "-d", database,
-       '-c', sql,
+        "psql",
+        "-h", host,
+        "-U", user,
+        "-d", database,
+        "-c", sql,
     ]
 
     try:
@@ -211,7 +226,7 @@ def truncate_all(run_info):
     tables = run_info["tables"]
 
     for table in tables:
-        table = table.replace("instance_", workspace+"_")
+        table = table.replace("instance_", workspace + "_")
 
         if not truncate_table(run_info, table):
             return False
@@ -255,7 +270,7 @@ def run_pg_restore(run_info):
     print("Running: {} @ {}".format(command_input, operating_dir))
 
     try:
-        subprocess.run(command_input, cwd = str(operating_dir), check=True)
+        subprocess.run(command_input, cwd=str(operating_dir), check=True)
         print("Restore completed successfully.")
     except subprocess.CalledProcessError as e:
         print("An error occurred:", e)
@@ -265,6 +280,7 @@ def run_pg_restore(run_info):
 
 
 ### SQLite code
+
 
 def create_destionation_table(table_name, source_table, destination_engine):
     """
@@ -281,19 +297,19 @@ def create_destionation_table(table_name, source_table, destination_engine):
 
                 # Handle 'id' as primary key and autoincrement in SQLite
                 if column.name == "id":
-                    columns.append(Column(
-                        "id",
-                        Integer,
-                        primary_key=True,
-                        autoincrement=True,
-                        nullable=False
-                    ))
+                    columns.append(
+                        Column(
+                            "id",
+                            Integer,
+                            primary_key=True,
+                            autoincrement=True,
+                            nullable=False,
+                        )
+                    )
                 else:
-                    columns.append(Column(
-                        column.name,
-                        col_type,
-                        nullable=column.nullable
-                    ))
+                    columns.append(
+                        Column(column.name, col_type, nullable=column.nullable)
+                    )
 
             destination_metadata = MetaData()
             destination_table = Table(table_name, destination_metadata, *columns)
@@ -313,7 +329,7 @@ def get_engine_table(workspace, table_name, engine, with_workspace=True):
 
 def get_table_row_values(row, source_table):
     data = {}
-    
+
     for column in source_table.columns:
         value = getattr(row, column.name)
         data[column.name] = value
@@ -333,7 +349,15 @@ def is_row_with_id(connection, table, id_value):
         return False
 
 
-def copy_table(instance, table_name, source_engine, destination_engine, override=False, to_sqlite=True, commit_every_row=False):
+def copy_table(
+    instance,
+    table_name,
+    source_engine,
+    destination_engine,
+    override=False,
+    to_sqlite=True,
+    commit_every_row=False,
+):
     """
     Copies table from postgres to destination
     @param override If true, will work faster, since it does not check if row with id exists
@@ -343,8 +367,12 @@ def copy_table(instance, table_name, source_engine, destination_engine, override
     Session = sessionmaker(bind=source_engine)
     session = Session()
 
-    source_table = get_engine_table(instance, table_name, source_engine, with_workspace=to_sqlite)
-    destination_table = get_engine_table(instance, table_name, destination_engine, with_workspace=not to_sqlite)
+    source_table = get_engine_table(
+        instance, table_name, source_engine, with_workspace=to_sqlite
+    )
+    destination_table = get_engine_table(
+        instance, table_name, destination_engine, with_workspace=not to_sqlite
+    )
 
     print(f"Copying from {source_table} to {destination_table}")
 
@@ -363,13 +391,15 @@ def copy_table(instance, table_name, source_engine, destination_engine, override
                 if not override:
                     id_value = data.get("id")
                     if id_value is not None:
-                        existing = is_row_with_id(destination_connection, destination_table, id_value)
+                        existing = is_row_with_id(
+                            destination_connection, destination_table, id_value
+                        )
 
                         if existing:
                             continue
-                
+
                 try:
-                   destination_connection.execute(destination_table.insert(), data)
+                    destination_connection.execute(destination_table.insert(), data)
                 except Exception as e:
                     print(f"Skipping row {index} due to insert error {e}")
                     destination_connection.rollback()
@@ -391,12 +421,14 @@ def copy_table(instance, table_name, source_engine, destination_engine, override
 
 def create_indexes(destination_engine, table_name, column_name):
     destination_metadata = MetaData()
-    destination_table = Table(table_name, destination_metadata, autoload_with=destination_engine)
+    destination_table = Table(
+        table_name, destination_metadata, autoload_with=destination_engine
+    )
 
-    #r = ReflectedTable(destination_engine)
-    #r.create_index(destination_table, "link")
-    #r.create_index(destination_table, "title")
-    #r.create_index(destination_table, "date_published")
+    # r = ReflectedTable(destination_engine)
+    # r.create_index(destination_table, "link")
+    # r.create_index(destination_table, "title")
+    # r.create_index(destination_table, "date_published")
 
 
 def obfuscate_all(destination_engine):
@@ -427,7 +459,7 @@ def get_local_engine(run_info):
 def get_sqlite_engine(run_info):
     workspace = run_info["workspace"]
 
-    file_name = workspace+".db"
+    file_name = workspace + ".db"
     DESTINATION_DATABASE_URL = "sqlite:///" + file_name
     destination_engine = create_engine(DESTINATION_DATABASE_URL)
 
@@ -459,7 +491,14 @@ def run_db_copy_backup(run_info):
         create_destionation_table(table, source_table, destination_engine)
 
         if not empty:
-            copy_table(workspace, table, source_engine, destination_engine, override=True, to_sqlite=True)
+            copy_table(
+                workspace,
+                table,
+                source_engine,
+                destination_engine,
+                override=True,
+                to_sqlite=True,
+            )
 
     return True
 
@@ -479,7 +518,15 @@ def run_db_copy_restore(run_info):
 
     for table in tables:
         table = table.replace(workspace + "_", "")
-        copy_table(workspace, table, source_engine, destination_engine, override=False, to_sqlite=False, commit_every_row=True)
+        copy_table(
+            workspace,
+            table,
+            source_engine,
+            destination_engine,
+            override=False,
+            to_sqlite=False,
+            commit_every_row=True,
+        )
 
     return True
 
@@ -499,7 +546,9 @@ def run_db_copy_backup_auth(run_info):
     source_table = get_engine_table("auth", "user", source_engine)
     create_destionation_table("user", source_table, destination_engine)
 
-    copy_table("auth", "user", source_engine, destination_engine, override=True, to_sqlite=True)
+    copy_table(
+        "auth", "user", source_engine, destination_engine, override=True, to_sqlite=True
+    )
 
     return True
 
@@ -543,8 +592,8 @@ def backup_workspace(run_info):
 
     if run_info["format"] == "custom":
         new_run_info = dict(run_info)
-        new_run_info["tables"] = ['auth_user']
-        new_run_info["workspace"] = 'auth'
+        new_run_info["tables"] = ["auth_user"]
+        new_run_info["workspace"] = "auth"
         new_run_info["output_file"] = "auth_user"
         if not run_pg_dump_backup(new_run_info):
             return False
@@ -629,26 +678,25 @@ def run_sql_for_workspaces(run_info, sql_command):
 
 
 def parse_backup_commandline():
-    parser = argparse.ArgumentParser(prog="Backup", description="Backup manager. Please provide .pgpass file, and define your password there.")
+    parser = argparse.ArgumentParser(prog="Backup", description="Backup manager. Please provide .pgpass file, and define your password there.", )
 
     parser.add_argument("-b", "--backup", action="store_true", help="Perform a backup")
-    parser.add_argument("-r", "--restore", action="store_true", help="Restore from a backup")
+    parser.add_argument("-r", "--restore", action="store_true", help="Restore from a backup" )
     parser.add_argument("-o", "--output-dir", help="Output directory")
-    parser.add_argument("-a", "--analyze", action="store_true", help="Analyze the database")
+    parser.add_argument("-a", "--analyze", action="store_true", help="Analyze the database" )
     parser.add_argument("--vacuum", action="store_true", help="Vacuum the database")
-    parser.add_argument("--reindex", action="store_true", help="Reindex the database. Useful to detect errors in consistency")
-    parser.add_argument("-s", "--sequence-update", action="store_true", help="Updates sequence numbers")
-    parser.add_argument("-U", "--user", default="user", help="Username for the database (default: 'user')")
-    parser.add_argument("-d", "--database", default="db", help="Database name (default: 'db')")
-    parser.add_argument("-p", "--password", default="", help="Password. Necessary for sqlite format")
-    parser.add_argument("-w", "--workspaces", help="Workspace for which to perform backup/restore. If not specified - all")
-    parser.add_argument("-i", "--ignore-errors", action="store_true", help="Ignore errors during the operation")
-    parser.add_argument("--empty", action="store_true", help="Creates empty table version during backup")
-    parser.add_argument("--append", action="store_true", help="Appends data during restore, does not clear tables")
-    parser.add_argument("-f", "--format", default="custom", choices=["custom", "plain", "sql", "sqlite"],
-                        help="Format of the backup (default: 'custom'). Choices: 'custom', 'plain', or 'sql'.")
+    parser.add_argument("--reindex", action="store_true", help="Reindex the database. Useful to detect errors in consistency", )
+    parser.add_argument("-s", "--sequence-update", action="store_true", help="Updates sequence numbers" )
+    parser.add_argument("-U", "--user", default="user", help="Username for the database (default: 'user')", )
+    parser.add_argument( "-d", "--database", default="db", help="Database name (default: 'db')" )
+    parser.add_argument( "-p", "--password", default="", help="Password. Necessary for sqlite format" )
+    parser.add_argument( "-w", "--workspaces", help="Workspace for which to perform backup/restore. If not specified - all", )
+    parser.add_argument( "-i", "--ignore-errors", action="store_true", help="Ignore errors during the operation", )
+    parser.add_argument( "--empty", action="store_true", help="Creates empty table version during backup" )
+    parser.add_argument( "--append", action="store_true", help="Appends data during restore, does not clear tables", )
+    parser.add_argument( "-f", "--format", default="custom", choices=["custom", "plain", "sql", "sqlite"], help="Format of the backup (default: 'custom'). Choices: 'custom', 'plain', or 'sql'.", )
 
-    parser.add_argument("--host", default="127.0.0.1", help="Host address for the database (default: 127.0.0.1)")
+    parser.add_argument( "--host", default="127.0.0.1", help="Host address for the database (default: 127.0.0.1)", )
 
     return parser, parser.parse_args()
 
@@ -700,23 +748,31 @@ class Backup(object):
                 errors = True
                 break
 
-            if self.args.analyze and not run_sql_for_workspaces(run_info, "ANALYZE {table};"):
+            if self.args.analyze and not run_sql_for_workspaces(
+                run_info, "ANALYZE {table};"
+            ):
                 print("Leaving because of errors")
                 errors = True
                 break
 
-            if self.args.vacuum and not run_sql_for_workspaces(run_info, "VACUUM {table};"):
+            if self.args.vacuum and not run_sql_for_workspaces(
+                run_info, "VACUUM {table};"
+            ):
                 print("Leaving because of errors")
                 errors = True
                 break
 
-            if self.args.reindex and not run_sql_for_workspaces(run_info, "REINDEX TABLE {table};"):
+            if self.args.reindex and not run_sql_for_workspaces(
+                run_info, "REINDEX TABLE {table};"
+            ):
                 print("Leaving because of errors")
                 errors = True
                 break
 
             sql_text = "SELECT setval('{table}_id_seq', COALESCE((SELECT MAX(id) FROM {table}), 1));"
-            if self.args.sequence_update and not run_sql_for_workspaces(run_info, sql_text):
+            if self.args.sequence_update and not run_sql_for_workspaces(
+                run_info, sql_text
+            ):
                 print("Leaving because of errors")
                 errors = True
                 break
@@ -735,7 +791,14 @@ class Backup(object):
 def main():
     parser, args = parse_backup_commandline()
 
-    if not args.backup and not args.restore and not args.analyze and not args.vacuum and not args.reindex and not args.sequence_update:
+    if (
+        not args.backup
+        and not args.restore
+        and not args.analyze
+        and not args.vacuum
+        and not args.reindex
+        and not args.sequence_update
+    ):
         parser.print_help()
 
     else:

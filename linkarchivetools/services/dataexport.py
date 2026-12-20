@@ -343,7 +343,9 @@ class DataExportService(OrmService):
         )
         for flag in deferred_flags:
             if getattr(config, flag, False):
-                warnings.append(f"Flag '{flag}' is not supported in V1 and was skipped.")
+                warnings.append(
+                    f"Flag '{flag}' is not supported in V1 and was skipped."
+                )
         return warnings
 
     def run_export(

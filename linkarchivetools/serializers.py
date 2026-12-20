@@ -18,6 +18,7 @@ def social_data_to_json(social_data):
 
     return json_entry
 
+
 def entry_to_json(entry, with_id=False, source=None, social_data=None, tags=None):
     json_entry = {}
 
@@ -63,21 +64,21 @@ def entry_to_json(entry, with_id=False, source=None, social_data=None, tags=None
     if tags is not None:
         json_entry["tags"] = tags
 
-    #json_entry["status_code_str"] = status_code_to_text(entry.status_code)
-    #json_entry["contents_hash"] = json_encode_field(entry.contents_hash)
-    #json_entry["body_hash"] = json_encode_field(entry.body_hash)
-    #json_entry["meta_hash"] = json_encode_field(entry.meta_hash)
-    #json_entry["last_browser"] = ""
+    # json_entry["status_code_str"] = status_code_to_text(entry.status_code)
+    # json_entry["contents_hash"] = json_encode_field(entry.contents_hash)
+    # json_entry["body_hash"] = json_encode_field(entry.body_hash)
+    # json_entry["meta_hash"] = json_encode_field(entry.meta_hash)
+    # json_entry["last_browser"] = ""
 
     return json_entry
 
 
 def source_to_json(source, with_id=False):
     json_data = {
-       "link" : source.url,
-       "title" : source.title,
-       "language" : source.language,
-       "favicon" : source.favicon,
+        "link": source.url,
+        "title": source.title,
+        "language": source.language,
+        "favicon": source.favicon,
     }
 
     json_data["id"] = source.id

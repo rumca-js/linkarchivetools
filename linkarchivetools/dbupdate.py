@@ -170,14 +170,15 @@ class DbUpdate(object):
         """
         table = ReflectedTable(engine=self.engine, connection=self.connection)
 
-        sql_text = "DELETE FROM linkdatamodel WHERE bookmarked=False AND page_rating_votes<=0;"
+        sql_text = (
+            "DELETE FROM linkdatamodel WHERE bookmarked=False AND page_rating_votes<=0;"
+        )
         table.run_sql(sql_text)
         table.vacuum()
         table.close()
 
     def delete_entries_age(self):
-        """
-        """
+        """ """
         table = ReflectedTable(engine=self.engine, connection=self.connection)
 
         sql_text = "DELETE FROM linkdatamodel WHERE age>0;"
@@ -216,40 +217,67 @@ class DbUpdate(object):
         """
         self.obfuscate_user_table()
 
-        self.truncate_tables({"browser", "dataexport", "usersearchhistory", "apikeys", "credentials", "readlater"})
+        self.truncate_tables(
+            {
+                "browser",
+                "dataexport",
+                "usersearchhistory",
+                "apikeys",
+                "credentials",
+                "readlater",
+            }
+        )
 
     def obfuscate_user_table(self):
         """
         Remove passwords from the database
         TODO - implement if only connection was passed
         """
-        table_name = 'user'
+        table_name = "user"
 
         if self.engine:
             destination_engine = self.engine
 
             destination_metadata = MetaData()
-            destination_table = Table(table_name, destination_metadata, autoload_with=destination_engine)
+            destination_table = Table(
+                table_name, destination_metadata, autoload_with=destination_engine
+            )
 
             columns = destination_table.columns.keys()
-            is_superuser_index = columns.index('is_superuser')
+            is_superuser_index = columns.index("is_superuser")
 
             with destination_engine.connect() as destination_connection:
                 result = destination_connection.execute(destination_table.select())
 
                 for row in result:
-                    update_stmt = destination_table.update().where(destination_table.c.id == row[0]).values(password='')
+                    update_stmt = (
+                        destination_table.update()
+                        .where(destination_table.c.id == row[0])
+                        .values(password="")
+                    )
                     destination_connection.execute(update_stmt)
 
-                    update_stmt = destination_table.update().where(destination_table.c.id == row[0]).values(email='')
+                    update_stmt = (
+                        destination_table.update()
+                        .where(destination_table.c.id == row[0])
+                        .values(email="")
+                    )
                     destination_connection.execute(update_stmt)
 
                     if is_superuser_index:
                         if row[is_superuser_index]:
-                            update_stmt = destination_table.update().where(destination_table.c.id == row[0]).values(username='admin')
+                            update_stmt = (
+                                destination_table.update()
+                                .where(destination_table.c.id == row[0])
+                                .values(username="admin")
+                            )
                             destination_connection.execute(update_stmt)
                         else:
-                            update_stmt = destination_table.update().where(destination_table.c.id == row[0]).values(username='non-admin')
+                            update_stmt = (
+                                destination_table.update()
+                                .where(destination_table.c.id == row[0])
+                                .values(username="non-admin")
+                            )
                             destination_connection.execute(update_stmt)
 
                 destination_connection.commit()
@@ -263,31 +291,35 @@ class DbUpdate(object):
         table.close()
 
 
-class DbUpdaetParser():
+class DbUpdaetParser:
     def parse(self):
         parser = argparse.ArgumentParser(description="DB manipulation program")
         parser.add_argument("--db", help="DB to be filtered")
 
         # main
-        parser.add_argument("--create-tables", action="store_true", help="Creates tables. Even missing ones")
+        parser.add_argument(
+            "--create-tables",
+            action="store_true",
+            help="Creates tables. Even missing ones",
+        )
         parser.add_argument("--recreate-table", help="Recreate table")
 
         # truncate
         parser.add_argument("--truncate-table", help="Truncate table")
         parser.add_argument("--truncate-tables", help="Truncate specified tables")
-        parser.add_argument("--truncate-all-tables", action="store_true", help="Truncate all tables")
+        parser.add_argument( "--truncate-all-tables", action="store_true", help="Truncate all tables" )
 
-        parser.add_argument("--trunc-dynamic-data", action="store_true", help="Truncates dynamic tables")
-        parser.add_argument("--trunc-configuration", action="store_true", help="Removes uneceesary configuration")
-        parser.add_argument("--trunc-search-data", action="store_true", help="Removes all search data")
-        parser.add_argument("--trunc-visits-data", action="store_true", help="Removes all visit data")
-        parser.add_argument("--trunc-no-users", action="store_true", help="Prepares for setup with no users")
+        parser.add_argument( "--trunc-dynamic-data", action="store_true", help="Truncates dynamic tables" )
+        parser.add_argument( "--trunc-configuration", action="store_true", help="Removes uneceesary configuration", )
+        parser.add_argument( "--trunc-search-data", action="store_true", help="Removes all search data" )
+        parser.add_argument( "--trunc-visits-data", action="store_true", help="Removes all visit data" )
+        parser.add_argument( "--trunc-no-users", action="store_true", help="Prepares for setup with no users", )
 
         # delete
-        parser.add_argument("--delete-non-bookmarked", action="store_true", help="Removes non bookmarked")
-        parser.add_argument("--delete-no-votes", action="store_true", help="Removes entries without a vote")
-        parser.add_argument("--delete-redundant", action="store_true", help="Removes entries that are redundant - not bookmarked, no votes")
-        parser.add_argument("--delete-age", action="store_true", help="Removes age related entries")
+        parser.add_argument( "--delete-non-bookmarked", action="store_true", help="Removes non bookmarked", )
+        parser.add_argument( "--delete-no-votes", action="store_true", help="Removes entries without a vote", )
+        parser.add_argument( "--delete-redundant", action="store_true", help="Removes entries that are redundant - not bookmarked, no votes", )
+        parser.add_argument( "--delete-age", action="store_true", help="Removes age related entries" )
 
         # insert
         parser.add_argument("--insert-link", help="Inserts link")
@@ -296,12 +328,12 @@ class DbUpdaetParser():
         parser.add_argument("--insert-source-urls", help="Inserts source urls")
 
         # update
-        parser.add_argument("--update-entries", action="store_true", help="Updates entries")
-        parser.add_argument("--update-sources", action="store_true", help="Updates sources")
-        parser.add_argument("--process-sources", action="store_true", help="Processes sources")
+        parser.add_argument( "--update-entries", action="store_true", help="Updates entries" )
+        parser.add_argument( "--update-sources", action="store_true", help="Updates sources" )
+        parser.add_argument( "--process-sources", action="store_true", help="Processes sources" )
 
         # other
-        parser.add_argument("--obfuscate", action="store_true", help="Obfuscates private data")
+        parser.add_argument( "--obfuscate", action="store_true", help="Obfuscates private data" )
         parser.add_argument("-v", "--verbosity", help="Verbosity level")
 
         args = parser.parse_args()

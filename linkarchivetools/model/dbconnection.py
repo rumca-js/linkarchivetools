@@ -6,8 +6,7 @@ from sqlalchemy import (
 )
 
 from linkarchivetools.utils.reflected import (
-   ReflectedTable,
-   ReflectedGenericTable,
+    ReflectedTable,
 )
 from linkarchivetools.tableconfig import get_tables
 
@@ -38,7 +37,9 @@ class DbConnection(object):
         self.connection.commit()
 
     def create_engine(db_file):
-        engine = create_engine(f"sqlite:///{db_file}", connect_args={"check_same_thread": False})
+        engine = create_engine(
+            f"sqlite:///{db_file}", connect_args={"check_same_thread": False}
+        )
         return engine
 
     def truncate(self):

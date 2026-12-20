@@ -171,12 +171,16 @@ class AlchemySearch(object):
         return self.table_name, None
 
     def get_order_by_column(self):
-        table_name, column_name = self.get_table_column_name(self.order_by_column_names[0])
+        table_name, column_name = self.get_table_column_name(
+            self.order_by_column_names[0]
+        )
 
         order_by_column = getattr(self.tables[table_name].c, column_name, None)
 
         if order_by_column is None:
-            raise AttributeError(f"Invalid order_by column: {self.order_by_column_names}")
+            raise AttributeError(
+                f"Invalid order_by column: {self.order_by_column_names}"
+            )
 
         return order_by_column
 
@@ -209,25 +213,15 @@ class AlchemySearch(object):
             linktable = self.tables["linkdatamodel"]
 
             stmt = (
-                select(linktable,
-                       *[
-                           col.label(f"tags__{col.name}")
-                           for col in tags_table.c
-                       ],
-                       *[
-                           col.label(f"social__{col.name}")
-                           for col in social_data.c
-                       ],
-                       *[
-                           col.label(f"source__{col.name}")
-                           for col in sources.c
-                       ]
-                       )
-
+                select(
+                    linktable,
+                    *[col.label(f"tags__{col.name}") for col in tags_table.c],
+                    *[col.label(f"social__{col.name}") for col in social_data.c],
+                    *[col.label(f"source__{col.name}") for col in sources.c],
+                )
                 .outerjoin(tags_table, linktable.c.id == tags_table.c.entry_id)
                 .outerjoin(social_data, linktable.c.id == social_data.c.entry_id)
                 .outerjoin(sources, linktable.c.source_id == sources.c.id)
-
                 .where(combined_query_conditions)
                 .order_by(order_by_clause)
             )

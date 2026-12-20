@@ -43,6 +43,7 @@ class ApiKeys(Base):
     """
     Keys that allows users to access system
     """
+
     __tablename__ = "apikeys"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
@@ -114,7 +115,7 @@ class Browser(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     enabled: Mapped[bool] = mapped_column(server_default="1")
-    name: Mapped[Optional[str]] = mapped_column(String(2000)) # name of browser, could be crawler_name
+    name: Mapped[Optional[str]] = mapped_column( String(2000) )  # name of browser, could be crawler_name
     priority: Mapped[int] = mapped_column(server_default="0")
     ignore_errors: Mapped[bool] = mapped_column(server_default="0")
     user_agent: Mapped[Optional[str]] = mapped_column(String(2000))
@@ -127,9 +128,9 @@ class Browser(Base):
     bytes_limit: Mapped[int] = mapped_column(server_default="0")
     http_proxy: Mapped[Optional[str]] = mapped_column(String(2000))
     https_proxy: Mapped[Optional[str]] = mapped_column(String(2000))
-    settings: Mapped[Optional[str]] = mapped_column(String(2000)) # obsolete
+    settings: Mapped[Optional[str]] = mapped_column(String(2000))  # obsolete
     cookies: Mapped[Optional[str]] = mapped_column(String(2000))
-    handler_name: Mapped[Optional[str]] = mapped_column(String(2000)) # handler_name
+    handler_name: Mapped[Optional[str]] = mapped_column(String(2000))  # handler_name
 
 
 class ConfigurationEntry(Base):
@@ -138,12 +139,13 @@ class ConfigurationEntry(Base):
     depricate UI elements.
     Use UserConfig for UI
     """
+
     __tablename__ = "configurationentry"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     instance_title: Mapped[str] = mapped_column(String(500), server_default="")
     instance_subtitle: Mapped[str] = mapped_column(String(500), server_default="")
-    instance_description: Mapped[Optional[str]] = mapped_column(String(500), server_default="")
+    instance_description: Mapped[Optional[str]] = mapped_column( String(500), server_default="" )
     instance_internet_location: Mapped[Optional[str]] = mapped_column(String(200))
     favicon_internet_url: Mapped[Optional[str]] = mapped_column(String(200))
     admin_user: Mapped[Optional[str]] = mapped_column(String(500))
@@ -151,7 +153,7 @@ class ConfigurationEntry(Base):
     view_access_type: Mapped[Optional[str]] = mapped_column(String(100))
     download_access_type: Mapped[Optional[str]] = mapped_column(String(100))
     add_access_type: Mapped[Optional[str]] = mapped_column(String(100))
-    
+
     # Fixed typo: "sever_default" -> "server_default"
     logging_level: Mapped[int] = mapped_column(server_default="0")
     initialized: Mapped[bool] = mapped_column(server_default="false")
@@ -194,10 +196,10 @@ class ConfigurationEntry(Base):
     new_entries_merge_data: Mapped[bool] = mapped_column(server_default="false")
     new_entries_use_clean_data: Mapped[bool] = mapped_column(server_default="false")
     new_entries_fetch_social_data: Mapped[bool] = mapped_column(server_default="false")
-    browse_entries_fetch_social_data: Mapped[bool] = mapped_column(server_default="false")
+    browse_entries_fetch_social_data: Mapped[bool] = mapped_column( server_default="false" )
     browse_entry_fetch_social_data: Mapped[bool] = mapped_column(server_default="false")
     browse_entry_update_data: Mapped[bool] = mapped_column(server_default="false")
-    entry_update_fetches_social_data: Mapped[bool] = mapped_column(server_default="false")
+    entry_update_fetches_social_data: Mapped[bool] = mapped_column( server_default="false" )
     days_inactivity_to_disable_source: Mapped[int] = mapped_column(server_default="0")
 
     auto_create_sources: Mapped[bool] = mapped_column(server_default="false")
@@ -217,15 +219,15 @@ class ConfigurationEntry(Base):
     days_to_check_std_entries: Mapped[int] = mapped_column(server_default="0")
     days_to_check_stale_entries: Mapped[int] = mapped_column(server_default="0")
     days_to_remove_social_data: Mapped[int] = mapped_column(server_default="0")
-    days_to_disable_source: Mapped[int] = mapped_column(server_default="0") # none by default
-    number_of_update_entries: Mapped[int] = mapped_column(server_default="1") # depricated
-    remove_unlisted_entries: Mapped[bool] = mapped_column(server_default="true") # remove source entries that are not any longer in feed
+    days_to_disable_source: Mapped[int] = mapped_column( server_default="0" )  # none by default
+    number_of_update_entries: Mapped[int] = mapped_column( server_default="1" )  # depricated
+    remove_unlisted_entries: Mapped[bool] = mapped_column( server_default="true" )  # remove source entries that are not any longer in feed
     allow_remove_permanent_entries: Mapped[bool] = mapped_column(server_default="false")
-    allow_remove_bookmarked_entries: Mapped[bool] = mapped_column(server_default="false")
+    allow_remove_bookmarked_entries: Mapped[bool] = mapped_column( server_default="false" )
     allow_remove_votes_entries: Mapped[bool] = mapped_column(server_default="false")
     remove_entry_vote_threshold: Mapped[int] = mapped_column(server_default="0")
 
-    remote_webtools_server_location: Mapped[Optional[str]] = mapped_column(String(500), server_default="")
+    remote_webtools_server_location: Mapped[Optional[str]] = mapped_column( String(500), server_default="" )
     internet_status_test_url: Mapped[Optional[str]] = mapped_column(
         String(500), server_default="https://google.com"
     )
@@ -247,7 +249,7 @@ class ConfigurationEntry(Base):
     max_links_per_page: Mapped[int] = mapped_column(server_default="100")
     max_sources_per_page: Mapped[int] = mapped_column(server_default="100")
     max_number_of_related_links: Mapped[int] = mapped_column(server_default="100")
-    entry_preview: Mapped[bool] = mapped_column(server_default="true")  # entry detail view playback
+    entry_preview: Mapped[bool] = mapped_column( server_default="true" )  # entry detail view playback
 
     # depricated below. use UserConfig
     time_zone: Mapped[int] = mapped_column(server_default="-100")
@@ -269,8 +271,8 @@ class Credentials(Base):
     __tablename__ = "credentials"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    name: Mapped[str] = mapped_column(String(1000), unique=True)  # credential name. github, or reddit etc.
-    credential_type: Mapped[str] = mapped_column(String(1000), nullable=True) # refresh token, auth token, etc
+    name: Mapped[str] = mapped_column( String(1000), unique=True )  # credential name. github, or reddit etc.
+    credential_type: Mapped[str] = mapped_column( String(1000), nullable=True )  # refresh token, auth token, etc
     username: Mapped[str] = mapped_column(String(1000), nullable=True)
     password: Mapped[str] = mapped_column(String(1000), nullable=True)
     secret: Mapped[str] = mapped_column(String(1000), nullable=True)
@@ -323,6 +325,7 @@ class EntryRules(Base):
     """
     source_id - set if rule applies to a source
     """
+
     __tablename__ = "entryrules"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
@@ -373,7 +376,7 @@ class LinkDataModel(Base):
     description: Mapped[Optional[str]]
     thumbnail: Mapped[Optional[str]]
     language: Mapped[Optional[str]]
-    age: Mapped[int] = mapped_column(server_default='0')
+    age: Mapped[int] = mapped_column(server_default="0")
 
     date_created = mapped_column(DateTime(timezone=True), nullable=True)
     date_published = mapped_column(DateTime(timezone=True), nullable=True, index=True)
@@ -387,14 +390,14 @@ class LinkDataModel(Base):
     author: Mapped[Optional[str]]
     album: Mapped[Optional[str]]
 
-    status_code: Mapped[int] = mapped_column(server_default='0')
-    manual_status_code: Mapped[int] = mapped_column(server_default='0')
-    contents_type: Mapped[int] = mapped_column(server_default='0')
+    status_code: Mapped[int] = mapped_column(server_default="0")
+    manual_status_code: Mapped[int] = mapped_column(server_default="0")
+    contents_type: Mapped[int] = mapped_column(server_default="0")
 
-    page_rating_contents: Mapped[int] = mapped_column(server_default='0')
-    page_rating_votes: Mapped[int] = mapped_column(server_default='0')
-    page_rating_visits: Mapped[int] = mapped_column(server_default='0')
-    page_rating: Mapped[int] = mapped_column(server_default='0')
+    page_rating_contents: Mapped[int] = mapped_column(server_default="0")
+    page_rating_votes: Mapped[int] = mapped_column(server_default="0")
+    page_rating_visits: Mapped[int] = mapped_column(server_default="0")
+    page_rating: Mapped[int] = mapped_column(server_default="0")
 
     contents_hash: Mapped[bytes | None] = mapped_column(LargeBinary)
     body_hash: Mapped[bytes | None] = mapped_column(LargeBinary)
@@ -426,6 +429,7 @@ class SearchView(Base):
     table - identifies for which 'type' of table it is a view.
      - for example for linkdatamodel, or for sourcedatamodel, or jobs
     """
+
     __tablename__ = "searchview"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
@@ -473,6 +477,7 @@ class SourcesTable(Base):
                      source as reference data
     days_to_remove_entries - remove entries after specified number of days. 0 means do not remove
     """
+
     __tablename__ = "sourcedatamodel"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
@@ -493,8 +498,8 @@ class SourcesTable(Base):
     auto_add_to_read_later: Mapped[bool] = mapped_column(server_default="false")
     xpath: Mapped[Optional[str]]
     proxy_location: Mapped[Optional[str]]
-    notify_new_entries: Mapped[bool] = mapped_column(server_default="false") 
-    notify_errors: Mapped[bool] = mapped_column(server_default="false") 
+    notify_new_entries: Mapped[bool] = mapped_column(server_default="false")
+    notify_errors: Mapped[bool] = mapped_column(server_default="false")
     entries_backgroundcolor_alpha: Mapped[float] = mapped_column(server_default="0")
     entries_backgroundcolor: Mapped[Optional[str]]
     entries_alpha: Mapped[float] = mapped_column(server_default="0")
@@ -565,7 +570,7 @@ class UserVotes(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
 
     user: Mapped[str] = mapped_column(String(1000))
-    vote: Mapped[int] = mapped_column(server_default='0')
+    vote: Mapped[int] = mapped_column(server_default="0")
 
     entry_object: Mapped[Optional[int]]
     user_object: Mapped[Optional[int]]
@@ -627,13 +632,14 @@ class SystemOperation(Base):
     CHECK_TYPE_INTERNET = "Internet"
     CHECK_TYPE_CRAWLING_SERVER = "CrawlingServer"
     """
+
     __tablename__ = "systemoperation"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     date_created = mapped_column(DateTime(timezone=True), nullable=True)
     thread_id: Mapped[str] = mapped_column(String(500), server_default="")
     check_type: Mapped[str] = mapped_column(String(500), server_default="")
-    status: Mapped[bool] = mapped_column(server_default="true") 
+    status: Mapped[bool] = mapped_column(server_default="true")
 
 
 class UserConfig(Base):
@@ -641,10 +647,10 @@ class UserConfig(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     username: Mapped[str] = mapped_column(String(500))
-    karma: Mapped[int] = mapped_column(server_default='0')
+    karma: Mapped[int] = mapped_column(server_default="0")
     birth_date = mapped_column(DateTime(timezone=True), nullable=True)
 
-    debug_mode: Mapped[bool] = mapped_column(server_default='false')
+    debug_mode: Mapped[bool] = mapped_column(server_default="false")
     user_id: Mapped[Optional[int]]
 
     time_zone: Mapped[int] = mapped_column(server_default="-100")
@@ -656,8 +662,8 @@ class UserConfig(Base):
     entries_direct_links: Mapped[bool] = mapped_column(server_default="false")
     highlight_bookmarks: Mapped[bool] = mapped_column(server_default="false")
     click_behavior_modal_window: Mapped[bool] = mapped_column(server_default="false")
-    links_per_page: Mapped[int] = mapped_column(server_default='0')
-    sources_per_page: Mapped[int] = mapped_column(server_default='0')
+    links_per_page: Mapped[int] = mapped_column(server_default="0")
+    sources_per_page: Mapped[int] = mapped_column(server_default="0")
     entries_visit_alpha: Mapped[float] = mapped_column(server_default="0.6")
     entries_dead_alpha: Mapped[float] = mapped_column(server_default="0.6")
 
@@ -670,9 +676,9 @@ class User(Base):
     password: Mapped[str] = mapped_column(String(500))
     first_name: Mapped[str] = mapped_column(String(500))
     last_name: Mapped[str] = mapped_column(String(500))
-    is_superuser: Mapped[bool] = mapped_column(server_default='false')
-    is_active: Mapped[bool] = mapped_column(server_default='true')
-    is_staff: Mapped[bool] = mapped_column(server_default='true')
+    is_superuser: Mapped[bool] = mapped_column(server_default="false")
+    is_active: Mapped[bool] = mapped_column(server_default="true")
+    is_staff: Mapped[bool] = mapped_column(server_default="true")
     email: Mapped[str] = mapped_column(String(500))
     date_joined = mapped_column(DateTime(timezone=True), nullable=True)
 

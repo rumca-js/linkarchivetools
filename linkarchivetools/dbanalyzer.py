@@ -265,7 +265,9 @@ class DbAnalyzer(object):
         yield from self.perform_search()
 
     def perform_search(self):
-        row_handler = DisplayRowHandler(args=self.args, engine=self.engine, connection=self.connection)
+        row_handler = DisplayRowHandler(
+            args=self.args, engine=self.engine, connection=self.connection
+        )
 
         search = None
         if self.args:
@@ -379,7 +381,9 @@ class DbAnalyzerParser(object):
         )
 
         # other
-        self.parser.add_argument("-v", "--verbosity",  type=int, default = 1, help="Verbosity level")
+        self.parser.add_argument(
+            "-v", "--verbosity", type=int, default=1, help="Verbosity level"
+        )
 
         self.args = self.parser.parse_args()
 

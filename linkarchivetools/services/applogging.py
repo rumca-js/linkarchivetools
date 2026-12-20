@@ -1,6 +1,7 @@
 """
 TODO remove hardcoded values
 """
+
 import traceback
 from datetime import datetime
 from sqlalchemy import select
@@ -62,17 +63,25 @@ class AppLoggingService(OrmService):
         print(info_text)
 
     def info(self, info_text, detail_text="", stack=False):
-        self.create_entry(info_text, detail_text=detail_text, level=self.INFO, stack=stack)
+        self.create_entry(
+            info_text, detail_text=detail_text, level=self.INFO, stack=stack
+        )
 
     def warning(self, info_text, detail_text="", stack=False):
-        self.create_entry(info_text, detail_text=detail_text, level=self.WARNING, stack=stack)
+        self.create_entry(
+            info_text, detail_text=detail_text, level=self.WARNING, stack=stack
+        )
 
     def error(self, info_text, detail_text="", stack=False):
         print("Error: " + info_text)
-        self.create_entry(info_text, detail_text=detail_text, level=self.ERROR, stack=stack)
+        self.create_entry(
+            info_text, detail_text=detail_text, level=self.ERROR, stack=stack
+        )
 
     def notify(self, info_text, detail_text="", stack=False):
-        self.create_entry(info_text, detail_text=detail_text, level=self.NOTIFICATION, stack=stack)
+        self.create_entry(
+            info_text, detail_text=detail_text, level=self.NOTIFICATION, stack=stack
+        )
 
     def exc(self, exception_object, info_text="", detail_text="", stack=False):
 
@@ -91,4 +100,6 @@ class AppLoggingService(OrmService):
         info_text = info_text + "\n" + str(exception_object)
         detail_text = error_text + "\n" + stack_string
 
-        self.create_entry(info_text, detail_text=detail_text, level=self.ERROR, stack=stack)
+        self.create_entry(
+            info_text, detail_text=detail_text, level=self.ERROR, stack=stack
+        )

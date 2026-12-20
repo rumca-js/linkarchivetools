@@ -55,15 +55,15 @@ def get_backup_tables():
     """
     tables = {
         "apikeys",
-        #"applogging",
-        #"backgroundjob",
-        #"backgroundjobhistory",
-        #"keywords",
+        # "applogging",
+        # "backgroundjob",
+        # "backgroundjobhistory",
+        # "keywords",
         "credentials",
         "sourcecategories",
         "sourcesubcategories",
         "sourcedatamodel",
-        #"sourceoperationaldata",
+        # "sourceoperationaldata",
         "configurationentry",
         "linkdatamodel",
         "domains",
@@ -226,9 +226,9 @@ def get_configuration_tables():
     tables = {
         "apikeys",
         "credentials",
-        #"configurationentry",
+        # "configurationentry",
         "browser",
-        #"entryrules",
+        # "entryrules",
         "dataexport",
     }
     return tables
