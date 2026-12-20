@@ -6,7 +6,7 @@ from datetime import datetime
 from sqlalchemy import select
 
 from .ormservice import OrmService
-from .definitions import AppLogging
+from ..model.definitions import AppLogging
 
 
 class AppLoggingService(OrmService):

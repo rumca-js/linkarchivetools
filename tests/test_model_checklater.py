@@ -1,4 +1,4 @@
-from linkarchivetools.model import CheckLaterService
+from linkarchivetools.services import CheckLaterService
 
 from .dbtestcase import DbTestCase
 

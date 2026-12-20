@@ -1,4 +1,4 @@
-from linkarchivetools.model import EntryTagsService
+from linkarchivetools.services import EntryTagsService
 
 from .dbtestcase import DbTestCase
 

@@ -1,4 +1,4 @@
-from linkarchivetools.model import SocialDataService
+from linkarchivetools.services import SocialDataService
 
 from .dbtestcase import DbTestCase
 

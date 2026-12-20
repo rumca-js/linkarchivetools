@@ -20,8 +20,8 @@ from webtoolkit import BaseUrl
 from linkarchivetools.utils.alchemysearch import (
     AlchemySearch,
 )
-from linkarchivetools.model import (
-    entry_to_json,
+from linkarchivetools.serializers import entry_to_json
+from linkarchivetools.services import (
     Sources,
     SourceDataService,
 )

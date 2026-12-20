@@ -1,4 +1,4 @@
-from linkarchivetools.model import SearchViewService
+from linkarchivetools.services import SearchViewService
 
 from .dbtestcase import DbTestCase
 

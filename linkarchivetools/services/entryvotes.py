@@ -1,4 +1,4 @@
-from .definitions import LinkDataModel
+from ..model.definitions import LinkDataModel
 from .ormservice import OrmService
 
 

@@ -1,4 +1,4 @@
-from linkarchivetools.model import EntryRulesService
+from linkarchivetools.services import EntryRulesService
 from linkarchivetools.model.definitions import SourcesTable
 
 from .dbtestcase import DbTestCase

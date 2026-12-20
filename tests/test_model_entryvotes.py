@@ -1,4 +1,4 @@
-from linkarchivetools.model import EntryVotes
+from linkarchivetools.services import EntryVotes
 
 from .dbtestcase import DbTestCase
 

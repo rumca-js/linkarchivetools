@@ -1,6 +1,6 @@
 from sqlalchemy import select
 
-from .definitions import SearchView
+from ..model.definitions import SearchView
 from .ormservice import OrmService
 
 

@@ -21,7 +21,7 @@ import re
 from typing import Any, List, Optional, Tuple
 from sqlalchemy import select
 
-from .definitions import EntryRules, SourcesTable
+from ..model.definitions import EntryRules, SourcesTable
 from .ormservice import OrmService
 
 logger = logging.getLogger(__name__)

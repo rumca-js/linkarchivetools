@@ -21,24 +21,28 @@ The backend layer comprises database connections, model controllers, dynamic tab
   - configuration tables: system and browser configuration records
   - truncate tables: predefined sets for headless or public distribution cleanups
 
-### Model Controllers (linkarchivetools/model/)
-- BaseTable in [basetable.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model/basetable.py): base controller providing session lifecycle and CRUD primitives
-- EntriesController in [entries.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model/entries.py): query, insert, and update operations on linkdatamodel
-- SourcesController in [sources.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model/sources.py): source registry and crawl status management
-- BackgroundJobsController in [backgroundjobs.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model/backgroundjobs.py): job scheduling, status transitions, and error tracking
-- ConfigurationEntryController in [configurationentry.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model/configurationentry.py): global runtime parameter storage
-- EntryRulesController in [entryrules.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model/entryrules.py): pattern evaluation and rule automation
-- Tag Controllers in [entrytags.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model/entrytags.py): compacted tag dictionaries and relational tag mappings
-- EntryVisitsController in [entryvisits.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model/entryvisits.py): visit metrics and referrer transition logging
-- EntryVotesController in [entryvotes.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model/entryvotes.py): aggregate and individual vote management
-- SearchView in [searchview.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model/searchview.py): dynamic filter views and query persistence
-- SocialData in [socialdata.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model/socialdata.py): external platform metrics and raw response storage
-- SourceData in [sourcedata.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model/sourcedata.py): source operational records and fetch histories
-- ReadLater in [checklater.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model/checklater.py): user reading list state
-- BlockList in [blocklist.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model/blocklist.py): domain and URL exclusion filtering
-- UserConfig in [userconfig.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model/userconfig.py): user preferences key-value store
-- AppLogging in [applogging.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model/applogging.py): database-backed system log writer
-- Serializers in [serializers.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/model/serializers.py): RSS 2.0 XML templates, Atom item formatting, and JSON encoders
+### Services (linkarchivetools/services/)
+- OrmService in [ormservice.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/ormservice.py): base ORM service accepting a caller-owned SQLAlchemy Session
+- Entries in [entries.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/entries.py): query, insert, and update operations on linkdatamodel
+- Sources in [sources.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/sources.py): source registry and crawl status management
+- BackgroundJobService in [backgroundjobs.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/backgroundjobs.py): job scheduling, status transitions, and error tracking
+- ConfigurationEntryService in [configurationentry.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/configurationentry.py): global runtime parameter storage
+- DataExportService in [dataexport.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/dataexport.py): data export tracking and execution
+- EntryRulesService in [entryrules.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/entryrules.py): pattern evaluation and rule automation
+- EntryTagsService in [entrytags.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/entrytags.py): compacted tag dictionaries and relational tag mappings
+- EntryTransitionHistoryService and EntryVisitHistoryService in [entryvisits.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/entryvisits.py): visit metrics and referrer transition logging
+- EntryVotes in [entryvotes.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/entryvotes.py): aggregate and individual vote management
+- LinkPolicyService in [linkpolicy.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/linkpolicy.py): URL sanitization and link acceptance policy evaluation
+- SearchViewService in [searchview.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/searchview.py): dynamic filter views and query persistence
+- SocialDataService in [socialdata.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/socialdata.py): external platform metrics and raw response storage
+- SourceDataService in [sourcedata.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/sourcedata.py): source operational records and fetch histories
+- CheckLaterService in [checklater.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/checklater.py): user reading list state
+- BlockEntryService in [blocklist.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/blocklist.py): domain and URL exclusion filtering
+- UserConfigService in [userconfig.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/userconfig.py): user preferences key-value store
+- AppLoggingService in [applogging.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/services/applogging.py): database-backed system log writer
+
+### Serialization (linkarchivetools/)
+- Serializers in [serializers.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/serializers.py): RSS 2.0 XML templates, Atom item formatting, and JSON encoders
 
 ### Query Engine (linkarchivetools/utils/)
 - Omnisearch in [omnisearch.py](file:///home/hunter/WorkDir/git/linkarchivetools/linkarchivetools/utils/omnisearch.py): recursive descent parser tokenizing search grammar into query AST nodes

@@ -1,4 +1,4 @@
-from linkarchivetools.model import SourceDataService, Sources
+from linkarchivetools.services import SourceDataService, Sources
 
 from .dbtestcase import DbTestCase
 

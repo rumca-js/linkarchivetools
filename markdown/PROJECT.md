@@ -20,26 +20,30 @@ Provides classes and functions for link management programs.
 ## Repository Layout
 
 - linkarchivetools/ - core package
-  - model/ - SQLAlchemy declarative models and table controllers
+  - model/ - SQLAlchemy declarative models and legacy connection wrapper
     - definitions.py - declarative database schema mapping
-    - basetable.py - base controller class for table interactions
-    - dbconnection.py - engine, connection, and session lifecycle manager (depricated, obsolete)
-    - serializers.py - JSON and RSS channel/atom XML serialization
-    - entries.py - link data query and persistence controller
-    - sources.py - source repository controller
-    - applogging.py - system log event controller
-    - backgroundjobs.py - asynchronous task queue controller
-    - configurationentry.py - system configuration record controller
-    - entryrules.py - rule matching and tagging controller
-    - entrytags.py - tag compaction and association controllers
-    - entryvisits.py - transition and visit tracking controller
-    - entryvotes.py - user rating and vote controller
-    - searchview.py - search view filter controller
-    - socialdata.py - external social metadata controller
-    - sourcedata.py - source metadata controller
-    - checklater.py - read-later queue controller
-    - blocklist.py - domain and link blocklist controller
-    - userconfig.py - user account configuration controller
+    - dbconnection.py - engine, connection, and session lifecycle manager (deprecated, obsolete)
+  - services/ - ORM services and domain/table controllers
+    - ormservice.py - base ORM service accepting a caller-owned SQLAlchemy Session
+    - entries.py - link data query and persistence service
+    - sources.py - source repository service
+    - applogging.py - system log event service
+    - backgroundjobs.py - asynchronous task queue service
+    - configurationentry.py - system configuration record service
+    - dataexport.py - data export service
+    - entryrules.py - rule matching and tagging service
+    - entrytags.py - tag compaction and association service
+    - entryvisits.py - transition and visit tracking service
+    - entryvotes.py - user rating and vote service
+    - linkpolicy.py - URL sanitization and link acceptance policy service
+    - searchview.py - search view filter service
+    - socialdata.py - external social metadata service
+    - sourcedata.py - source metadata service
+    - checklater.py - read-later queue service
+    - blocklist.py - domain and link blocklist service
+    - userconfig.py - user account configuration service
+  - builders/ - domain object builders (package scaffold for incoming builders)
+  - serializers.py - JSON and RSS channel/atom XML serialization
   - utils/ - query engines and reflection utilities
     - alchemysearch.py - structured query builder translating ASTs to SQLAlchemy filters
     - omnisearch.py - grammar and AST token parser for search syntax

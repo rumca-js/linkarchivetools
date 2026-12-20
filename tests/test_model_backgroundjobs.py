@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from linkarchivetools.model import BackgroundJobService
+from linkarchivetools.services import BackgroundJobService
 
 from .dbtestcase import DbTestCase
 

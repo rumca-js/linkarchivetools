@@ -1,6 +1,6 @@
 from sqlalchemy import select
 
-from .definitions import EntryCompactedTags, LinkDataModel
+from ..model.definitions import EntryCompactedTags, LinkDataModel
 from .ormservice import OrmService
 
 

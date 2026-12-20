@@ -13,7 +13,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Session
 from linkarchivetools.model.definitions import create_tables
-from linkarchivetools.model import (
+from linkarchivetools.services import (
     Sources,
     Entries,
 )

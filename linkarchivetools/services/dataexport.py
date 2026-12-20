@@ -13,7 +13,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from .configurationentry import ConfigurationEntryService
-from .definitions import DataExport, LinkDataModel
+from ..model.definitions import DataExport, LinkDataModel
 from .ormservice import OrmService
 
 logger = logging.getLogger(__name__)

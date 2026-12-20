@@ -3,7 +3,7 @@ from typing import List, Optional
 
 from sqlalchemy import func, or_, select
 
-from .definitions import BlockEntry
+from ..model.definitions import BlockEntry
 from .ormservice import OrmService
 
 logger = logging.getLogger(__name__)

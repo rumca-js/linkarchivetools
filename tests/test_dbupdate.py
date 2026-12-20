@@ -2,7 +2,7 @@ from pathlib import Path
 from sqlalchemy import create_engine
 
 from linkarchivetools import DbUpdate
-from linkarchivetools.model import (
+from linkarchivetools.services import (
    Entries,
    EntryTagsService,
    SearchViewService,

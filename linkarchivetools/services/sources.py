@@ -1,7 +1,7 @@
 from sqlalchemy import delete as sa_delete, select
 from webtoolkit import BaseUrl
 
-from .definitions import LinkDataModel, SourcesTable
+from ..model.definitions import LinkDataModel, SourcesTable
 from .ormservice import OrmService
 from .sourcedata import SourceDataService
 

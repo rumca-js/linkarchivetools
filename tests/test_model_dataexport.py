@@ -4,10 +4,12 @@ from pathlib import Path
 import tempfile
 
 from linkarchivetools.model import (
-    ConfigurationEntryService,
     DataExport,
-    DataExportService,
     LinkDataModel,
+)
+from linkarchivetools.services import (
+    ConfigurationEntryService,
+    DataExportService,
 )
 
 from .dbtestcase import DbTestCase

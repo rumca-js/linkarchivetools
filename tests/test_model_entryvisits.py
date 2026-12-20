@@ -1,4 +1,4 @@
-from linkarchivetools.model import (
+from linkarchivetools.services import (
     ConfigurationEntryService,
     EntryTransitionHistoryService,
     EntryVisitHistoryService,

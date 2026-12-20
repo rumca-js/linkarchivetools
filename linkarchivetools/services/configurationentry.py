@@ -1,6 +1,6 @@
 from sqlalchemy import select
 
-from .definitions import ConfigurationEntry
+from ..model.definitions import ConfigurationEntry
 from .ormservice import OrmService
 
 

@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from sqlalchemy import delete as sa_delete, select
 
-from .definitions import SourceOperationalData, SourcesTable
+from ..model.definitions import SourceOperationalData, SourcesTable
 from .ormservice import OrmService
 
 

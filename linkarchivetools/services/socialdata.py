@@ -1,7 +1,7 @@
 from datetime import datetime
 from sqlalchemy import delete as sa_delete, select
 
-from .definitions import LinkDataModel, SocialData
+from ..model.definitions import LinkDataModel, SocialData
 from .ormservice import OrmService
 
 

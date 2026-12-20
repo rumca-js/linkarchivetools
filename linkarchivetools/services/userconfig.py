@@ -1,7 +1,7 @@
 from datetime import datetime
 from sqlalchemy import select
 
-from .definitions import User, UserConfig
+from ..model.definitions import User, UserConfig
 from .ormservice import OrmService
 
 

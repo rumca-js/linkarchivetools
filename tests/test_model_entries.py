@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from linkarchivetools.model import Entries
+from linkarchivetools.services import Entries
 
 from .dbtestcase import DbTestCase
 

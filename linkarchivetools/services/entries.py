@@ -2,7 +2,7 @@ from datetime import datetime
 from sqlalchemy import delete as sa_delete, select
 from webtoolkit import BaseUrl
 
-from .definitions import (
+from ..model.definitions import (
     EntryCompactedTags,
     EntryTransitionHistory,
     EntryVisitHistory,

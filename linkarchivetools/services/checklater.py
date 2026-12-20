@@ -1,6 +1,6 @@
 from sqlalchemy import select
 
-from .definitions import LinkDataModel, ReadLater
+from ..model.definitions import LinkDataModel, ReadLater
 from .ormservice import OrmService
 
 

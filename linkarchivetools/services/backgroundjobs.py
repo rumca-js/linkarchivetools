@@ -2,7 +2,7 @@ from datetime import datetime
 import json
 from sqlalchemy import select
 
-from .definitions import BackgroundJob
+from ..model.definitions import BackgroundJob
 from .ormservice import OrmService
 
 

@@ -4,7 +4,6 @@
  - move fixing tables from linkguerilla (with tests) update column default states
 
 # Project Backlog and Architectural TODOs
- - can we remove BaseTable, and DbConnection?
  - can we have some code that enabled WAL mode, initializes table correctly?
  - should we move entrybuilder? sourcebuilder from linkguerilla?
  - should we move job services?
@@ -16,9 +15,6 @@
   - [ ] Document service/session ownership and supported APIs, and verify `linkguerilla` integration before deprecating old service or connection paths.
   - [ ] After consumers have migrated, deprecate reflection-based table access in business services; retain reflection utilities for import/export/backup/update operations on unknown or older schemas.
   - [ ] Audit external consumers before removing `DbConnection` or any reflected service API; remove only in a planned breaking release if compatibility requires it.
-
-- **Consolidate business logic:**
-  - [ ] Retain `linkarchivetools/utils/reflected.py` for schema-agnostic import/export/backup/update tools; remove `BaseTable` and `DbConnection` in a planned breaking release after external consumers migrate.
 
 - **Modernize database session management:**
 
@@ -42,6 +38,7 @@
 
 # DONE
 
+- [x] removed BaseTable
 - [x] Migrate `tests/test_model_*.py` from `DbConnection(...)` to `self.open_session(...)` / `Session(engine)` once the `connection=` compatibility bridge is ready for removal.
 - [x] Move fields from `ConfigurationEntry` to `UserConfig`.
 - [x] `model/definitions.py` — age classification is in `UserConfig`.

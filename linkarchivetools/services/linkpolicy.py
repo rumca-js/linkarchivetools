@@ -14,7 +14,7 @@ import webtoolkit
 
 from .blocklist import BlockEntryService
 from .configurationentry import ConfigurationEntryService
-from .definitions import BlockEntry, ConfigurationEntry, EntryRules, SourcesTable
+from ..model.definitions import BlockEntry, ConfigurationEntry, EntryRules, SourcesTable
 from .entryrules import EntryRulesService
 
 

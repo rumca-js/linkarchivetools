@@ -1,7 +1,7 @@
 from datetime import datetime
 from sqlalchemy import select
 
-from .definitions import (
+from ..model.definitions import (
     ConfigurationEntry,
     EntryTransitionHistory,
     EntryVisitHistory,

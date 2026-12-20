@@ -1,4 +1,4 @@
-from linkarchivetools.model import BlockEntryService
+from linkarchivetools.services import BlockEntryService
 
 from .dbtestcase import DbTestCase
 

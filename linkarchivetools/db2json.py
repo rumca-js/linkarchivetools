@@ -11,7 +11,7 @@ from pathlib import Path
 import argparse
 
 from sqlalchemy import create_engine
-from .model.serializers import entry_to_json
+from .serializers import entry_to_json
 from .utils.reflected import (
     ReflectedSocialData,
     ReflectedUserTags,

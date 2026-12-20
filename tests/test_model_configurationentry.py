@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from linkarchivetools.model import ConfigurationEntryService
+from linkarchivetools.services import ConfigurationEntryService
 from linkarchivetools.dbupdate import DbUpdate
 
 from .dbtestcase import DbTestCase

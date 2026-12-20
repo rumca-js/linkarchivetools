@@ -1,4 +1,4 @@
-from linkarchivetools.model import UserConfigService
+from linkarchivetools.services import UserConfigService
 
 from .dbtestcase import DbTestCase
 
