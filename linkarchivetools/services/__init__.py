@@ -8,6 +8,7 @@ from .sources import *
 from .applogging import *
 from .backgroundjobs import *
 from .configurationentry import *
+from .credentials import *
 from .entryrules import *
 from .entrytags import *
 from .entryvotes import *
