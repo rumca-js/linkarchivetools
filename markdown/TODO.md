@@ -1,5 +1,8 @@
 > Note: After a task is done, move it to the `DONE` section.
 
+ - disable source, if has been inactive more than configured
+ - move fixing tables from linkguerilla (with tests) update column default states
+
 # Project Backlog and Architectural TODOs
  - can we remove BaseTable, and DbConnection?
  - can we have some code that enabled WAL mode, initializes table correctly?

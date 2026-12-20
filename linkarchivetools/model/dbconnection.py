@@ -44,17 +44,19 @@ class DbConnection(object):
     def truncate(self):
         from .basetable import BaseTable
         table_names = get_tables()
-        for table_name in table_names:
-            table = BaseTable(connection=self, table_name=table_name)
-            reflected_table = table.get_reflected_table(table_name)
-            if reflected_table.is_valid():
-                reflected_table.truncate()
+
+        reflected_table = ReflectedTable(engine=self.engine, connection=self.connection)
+
+        for table in table_names:
+            reflected_table.truncate_table(table)
 
         table = ReflectedTable(engine=self.engine, connection=self.connection)
         table.vacuum()
 
-    def get_table(self, table_name):
-        return ReflectedGenericTable(engine=self.engine, connection=self.connection, table_name=table_name)
+    def vacuum(self):
+        table = ReflectedTable(engine=self.engine, connection=self.connection)
+        table.vacuum()
+        table.close()
 
     def close(self):
         if self.connection:
