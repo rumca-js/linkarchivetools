@@ -56,3 +56,52 @@ class ConfigurationEntryTest(DbTestCase):
             self.assertTrue(entry.track_user_navigation)
             self.assertEqual(entry.instance_title, "Archive")
             self.assertEqual(controller.get(entry.id).id, entry.id)
+
+    def test_to_dict_presets_display_alphas_and_feature_flags(self):
+        with self.open_session("input.db") as session:
+            controller = ConfigurationEntryService(session=session)
+            controller.truncate()
+
+            as_dict = controller.to_dict()
+            self.assertIn("instance_title", as_dict)
+
+            controller.apply_preset("search-engine")
+            self.assertEqual(
+                controller.get_display_type(),
+                ConfigurationEntryService.DISPLAY_TYPE_SEARCH_ENGINE,
+            )
+
+            controller.apply_preset("gallery")
+            self.assertEqual(
+                controller.get_display_type(),
+                ConfigurationEntryService.DISPLAY_TYPE_GALLERY,
+            )
+
+            controller.apply_preset("news")
+            self.assertEqual(
+                controller.get_display_type(),
+                ConfigurationEntryService.DISPLAY_TYPE_CONTENT_CENTRIC,
+            )
+
+            with self.assertRaises(ValueError):
+                controller.apply_preset("nonexistent")
+
+            self.assertEqual(
+                controller.get_display_style(),
+                ConfigurationEntryService.DISPLAY_STYLE_DARK,
+            )
+            self.assertEqual(controller.get_alphas(), (0.6, 0.6))
+
+            flags = controller.get_feature_flags()
+            self.assertIn("enable_crawling", flags)
+
+            name, state = controller.set_feature_flag("crawling", True)
+            self.assertEqual(name, "enable_crawling")
+            self.assertTrue(state)
+
+            name, state = controller.set_feature_flag("enable_crawling")
+            self.assertEqual(name, "enable_crawling")
+            self.assertFalse(state)
+
+            with self.assertRaises(ValueError):
+                controller.set_feature_flag("unknown_flag", True)
