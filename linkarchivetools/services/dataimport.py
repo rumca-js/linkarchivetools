@@ -295,18 +295,22 @@ class ImportService:
         import_root: Optional[Union[str, Path]] = None,
         create: bool = True,
     ) -> Path:
-        """Resolve the import root from ``import_root`` or ``ConfigurationEntry.data_import_path``."""
-        raw_root: Optional[Union[str, Path]] = import_root
-        if raw_root is None:
-            config_entry = ConfigurationEntryService(session=self.session).get()
-            raw_root = (config_entry.data_import_path or "").strip() or None
+        """Resolve the import root from ``import_root``, ``ConfigurationEntry.data_import_path``, or env vars."""
+        if import_root is not None:
+            raw_root: Optional[Union[str, Path]] = import_root
+            if not str(raw_root).strip():
+                raise ValueError(
+                    "Import root is required (pass import_root or set ConfigurationEntry.data_import_path)."
+                )
+            root = Path(raw_root).expanduser().resolve()
+        else:
+            resolved = ConfigurationEntryService(session=self.session).get_import_dir()
+            if resolved is None:
+                raise ValueError(
+                    "Import root is required (pass import_root or set ConfigurationEntry.data_import_path)."
+                )
+            root = resolved
 
-        if raw_root is None or not str(raw_root).strip():
-            raise ValueError(
-                "Import root is required (pass import_root or set ConfigurationEntry.data_import_path)."
-            )
-
-        root = Path(raw_root).expanduser().resolve()
         if create:
             root.mkdir(parents=True, exist_ok=True)
         return root

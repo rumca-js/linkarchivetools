@@ -1,3 +1,5 @@
+import os
+from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
 from sqlalchemy import select
@@ -153,6 +155,42 @@ class ConfigurationEntryService(OrmService):
 
         self.update({canonical: target_val})
         return canonical, target_val
+
+    def _resolve_data_dir(
+        self,
+        attr_name: str,
+        env_keys: Tuple[str, ...],
+        default: Optional[str] = None,
+    ) -> Optional[Path]:
+        config = self.get()
+        db_val = (getattr(config, attr_name, None) or "").strip()
+        if db_val:
+            return Path(db_val).expanduser().resolve()
+
+        for env_key in env_keys:
+            env_val = (os.environ.get(env_key) or "").strip()
+            if env_val:
+                return Path(env_val).expanduser().resolve()
+
+        if default is not None and str(default).strip():
+            return Path(default).expanduser().resolve()
+        return None
+
+    def get_import_dir(self, default: Optional[str] = None) -> Optional[Path]:
+        """Resolve import directory from DB ``data_import_path``, env vars, or ``default``."""
+        return self._resolve_data_dir(
+            "data_import_path",
+            ("IMPORT_DIR"),
+            default=default,
+        )
+
+    def get_export_dir(self, default: Optional[str] = None) -> Optional[Path]:
+        """Resolve export directory from DB ``data_export_path``, env vars, or ``default``."""
+        return self._resolve_data_dir(
+            "data_export_path",
+            ("EXPORT_DIR"),
+            default=default,
+        )
 
 
 # Module-level definitions for DISPLAY_STYLE, ACCESS_TYPE, DISPLAY_TYPE, and CONFIGURATION presets

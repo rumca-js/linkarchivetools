@@ -1,6 +1,8 @@
 import json
+import os
 from pathlib import Path
 import tempfile
+from unittest.mock import patch
 
 from linkarchivetools.model.definitions import (
     BackgroundJob,
@@ -30,8 +32,13 @@ class DataImportServiceTest(DbTestCase):
             session.commit()
 
             svc = ImportService(session=session)
-            with self.assertRaises(ValueError):
-                svc.get_import_root()
+            with patch.dict(os.environ, {}, clear=True):
+                with self.assertRaises(ValueError):
+                    svc.get_import_root()
+
+            with tempfile.TemporaryDirectory() as tmpdir:
+                with patch.dict(os.environ, {"YAFR_IMPORT_DIR": tmpdir}, clear=True):
+                    self.assertEqual(svc.get_import_root(), Path(tmpdir).resolve())
 
     def test_import_root_from_config_path_sandboxing_and_listing(self):
         with tempfile.TemporaryDirectory() as tmpdir:

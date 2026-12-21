@@ -1,5 +1,9 @@
 from pathlib import Path
 
+import os
+from pathlib import Path
+from unittest.mock import patch
+
 from linkarchivetools.services import ConfigurationEntryService
 from linkarchivetools.dbupdate import DbUpdate
 
@@ -40,7 +44,9 @@ class ConfigurationEntryTest(DbTestCase):
             self.assertIsNotNone(entry.id)
             self.assertEqual(controller.count(), 1)
 
-            controller.update({"track_user_navigation": False, "instance_title": "Init"})
+            controller.update(
+                {"track_user_navigation": False, "instance_title": "Init"}
+            )
 
         with self.open_session("input.db") as session:
             controller = ConfigurationEntryService(session=session)
@@ -48,7 +54,9 @@ class ConfigurationEntryTest(DbTestCase):
             self.assertFalse(entry.track_user_navigation)
             self.assertEqual(entry.instance_title, "Init")
 
-            controller.update({"track_user_navigation": True, "instance_title": "Archive"})
+            controller.update(
+                {"track_user_navigation": True, "instance_title": "Archive"}
+            )
 
         with self.open_session("input.db") as session:
             controller = ConfigurationEntryService(session=session)
@@ -105,3 +113,62 @@ class ConfigurationEntryTest(DbTestCase):
 
             with self.assertRaises(ValueError):
                 controller.set_feature_flag("unknown_flag", True)
+
+    def test_import_and_export_dir_fallback_to_env(self):
+        with self.open_session("input.db") as session:
+            controller = ConfigurationEntryService(session=session)
+            controller.update({"data_import_path": "", "data_export_path": ""})
+
+            with patch.dict(os.environ, {}, clear=True):
+                self.assertIsNone(controller.get_import_dir())
+                self.assertIsNone(controller.get_export_dir())
+                self.assertEqual(
+                    controller.get_import_dir(default="import"),
+                    Path("import").resolve(),
+                )
+
+            with patch.dict(
+                os.environ,
+                {
+                    "YAFR_IMPORT_DIR": "/tmp/yafr_in",
+                    "YAFR_EXPORT_DIR": "/tmp/yafr_out",
+                },
+                clear=True,
+            ):
+                self.assertEqual(
+                    controller.get_import_dir(), Path("/tmp/yafr_in").resolve()
+                )
+                self.assertEqual(
+                    controller.get_export_dir(), Path("/tmp/yafr_out").resolve()
+                )
+
+            with patch.dict(
+                os.environ,
+                {
+                    "LINKARCHIVETOOLS_IMPORT_DIR": "/tmp/lat_in",
+                    "YAFR_IMPORT_DIR": "/tmp/yafr_in",
+                    "LINKARCHIVETOOLS_EXPORT_DIR": "/tmp/lat_out",
+                    "YAFR_EXPORT_DIR": "/tmp/yafr_out",
+                },
+                clear=True,
+            ):
+                self.assertEqual(
+                    controller.get_import_dir(), Path("/tmp/lat_in").resolve()
+                )
+                self.assertEqual(
+                    controller.get_export_dir(), Path("/tmp/lat_out").resolve()
+                )
+
+                # DB value overrides env
+                controller.update(
+                    {
+                        "data_import_path": "/tmp/db_in",
+                        "data_export_path": "/tmp/db_out",
+                    }
+                )
+                self.assertEqual(
+                    controller.get_import_dir(), Path("/tmp/db_in").resolve()
+                )
+                self.assertEqual(
+                    controller.get_export_dir(), Path("/tmp/db_out").resolve()
+                )

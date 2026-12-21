@@ -246,18 +246,22 @@ class DataExportService(OrmService):
         export_root: Optional[Union[str, Path]] = None,
         create: bool = True,
     ) -> Path:
-        """Resolve the export root from ``export_root`` or ``ConfigurationEntry.data_export_path``."""
-        raw_root: Optional[Union[str, Path]] = export_root
-        if raw_root is None:
-            config_entry = ConfigurationEntryService(session=self.session).get()
-            raw_root = (config_entry.data_export_path or "").strip() or None
+        """Resolve the export root from ``export_root``, ``ConfigurationEntry.data_export_path``, or env vars."""
+        if export_root is not None:
+            raw_root: Optional[Union[str, Path]] = export_root
+            if not str(raw_root).strip():
+                raise ValueError(
+                    "Export root is required (pass export_root or set ConfigurationEntry.data_export_path)."
+                )
+            root = Path(raw_root).expanduser().resolve()
+        else:
+            resolved = ConfigurationEntryService(session=self.session).get_export_dir()
+            if resolved is None:
+                raise ValueError(
+                    "Export root is required (pass export_root or set ConfigurationEntry.data_export_path)."
+                )
+            root = resolved
 
-        if raw_root is None or not str(raw_root).strip():
-            raise ValueError(
-                "Export root is required (pass export_root or set ConfigurationEntry.data_export_path)."
-            )
-
-        root = Path(raw_root).expanduser().resolve()
         if create:
             root.mkdir(parents=True, exist_ok=True)
         return root

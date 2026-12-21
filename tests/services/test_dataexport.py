@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import tempfile
+from unittest.mock import patch
 
 from linkarchivetools.model import (
     DataExport,
@@ -89,16 +91,23 @@ class DataExportServiceTest(DbTestCase):
 
                 self._seed_entries(session)
                 cfg_all = self._make_config(export_data="notime", local_path="all")
-                summary_all = service.run_export(cfg_all, export_root=root, batch_size=1)
+                summary_all = service.run_export(
+                    cfg_all, export_root=root, batch_size=1
+                )
 
                 self.assertEqual(summary_all["exported"], 3)
                 self.assertEqual(summary_all["files_written"], 1)
-                data = json.loads((root / "all" / "entries.json").read_text(encoding="utf-8"))
-                self.assertEqual([item["link"] for item in data], [
-                    "https://example.com/1",
-                    "https://example.com/2",
-                    "https://example.com/3",
-                ])
+                data = json.loads(
+                    (root / "all" / "entries.json").read_text(encoding="utf-8")
+                )
+                self.assertEqual(
+                    [item["link"] for item in data],
+                    [
+                        "https://example.com/1",
+                        "https://example.com/2",
+                        "https://example.com/3",
+                    ],
+                )
 
     def test_yearly_and_daily_exports(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -150,7 +159,9 @@ class DataExportServiceTest(DbTestCase):
                 self.assertEqual(bm["exported"], 1)
 
                 perm = service.run_export(
-                    self._make_config(local_path="perm", export_entries_permanents=True),
+                    self._make_config(
+                        local_path="perm", export_entries_permanents=True
+                    ),
                     export_root=root,
                 )
                 self.assertEqual(perm["exported"], 1)
@@ -168,10 +179,15 @@ class DataExportServiceTest(DbTestCase):
     def test_configuration_entry_export_root_fallback_and_id_lookup(self):
         with self.open_session("input.db") as session:
             service = DataExportService(session=session)
-            with self.assertRaises(ValueError):
-                service.get_export_root()
+            with patch.dict(os.environ, {}, clear=True):
+                with self.assertRaises(ValueError):
+                    service.get_export_root()
             with self.assertRaises(ValueError):
                 service.run_export(999999)
+
+            with tempfile.TemporaryDirectory() as tmpdir:
+                with patch.dict(os.environ, {"YAFR_EXPORT_DIR": tmpdir}, clear=True):
+                    self.assertEqual(service.get_export_root(), Path(tmpdir).resolve())
 
         with tempfile.TemporaryDirectory() as tmpdir:
             with self.open_session("input.db") as session:
