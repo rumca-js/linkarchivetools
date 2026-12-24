@@ -172,3 +172,25 @@ class ConfigurationEntryTest(DbTestCase):
                 self.assertEqual(
                     controller.get_export_dir(), Path("/tmp/db_out").resolve()
                 )
+
+    def test_update_coercion_and_reset_defaults(self):
+        with self.open_session("input.db") as session:
+            controller = ConfigurationEntryService(session=session)
+            controller.update(
+                {
+                    "sources_refresh_period": "7200",
+                    "enable_crawling": "true",
+                    "debug_mode": "true",
+                    "unknown_key": "ignored",
+                }
+            )
+            entry = controller.get()
+            self.assertEqual(entry.sources_refresh_period, 7200)
+            self.assertTrue(entry.enable_crawling)
+            self.assertTrue(entry.debug_mode)
+
+            controller.reset_defaults()
+            entry = controller.get()
+            self.assertEqual(entry.sources_refresh_period, 3600)
+            self.assertFalse(entry.enable_crawling)
+            self.assertFalse(entry.debug_mode)

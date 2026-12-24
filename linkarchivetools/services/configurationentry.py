@@ -1,3 +1,4 @@
+import logging
 import os
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
@@ -5,7 +6,9 @@ from typing import Any, Dict, Optional, Tuple
 from sqlalchemy import select
 
 from ..model.definitions import ConfigurationEntry
-from .ormservice import OrmService
+from .ormservice import OrmService, coerce_column_value
+
+logger = logging.getLogger(__name__)
 
 
 class ConfigurationEntryService(OrmService):
@@ -42,6 +45,39 @@ class ConfigurationEntryService(OrmService):
         "enable_source_archiving",
     )
 
+    DEFAULT_CONFIGURATION: Dict[str, Any] = {
+        "local_icons": False,
+        "max_number_of_user_search": 300,
+        "max_user_entry_visit_history": 5000,
+        "vote_min": -100,
+        "vote_max": 100,
+        "track_user_searches": True,
+        "track_user_navigation": True,
+        "prefer_https_links": True,
+        "prefer_non_www_links": False,
+        "accept_dead_links": False,
+        "accept_domain_links": True,
+        "accept_non_domain_links": False,
+        "accept_ip_links": True,
+        "accept_onion_links": False,
+        "accept_same_hashes": False,
+        "sources_refresh_period": 3600,
+        "enable_background_jobs": True,
+        "enable_social_data": True,
+        "enable_crawling": False,
+        "enable_keyword_support": False,
+        "enable_domain_support": False,
+        "enable_file_support": False,
+        "enable_link_archiving": False,
+        "enable_source_archiving": False,
+        "allow_remove_permanent_entries": False,
+        "allow_remove_bookmarked_entries": False,
+        "allow_remove_votes_entries": False,
+        "remove_entry_vote_threshold": 0,
+        "remove_unlisted_entries": True,
+        "debug_mode": False,
+    }
+
     def get(self, id=None):
         """Return the row for ``id`` or the singleton configuration entry, creating it if absent."""
         if id is not None:
@@ -57,13 +93,33 @@ class ConfigurationEntryService(OrmService):
         self.session.refresh(instance)
         return instance
 
-    def update(self, json_data):
-        """Update fields on the singleton configuration entry."""
+    def update(self, json_data: Dict[str, Any]) -> ConfigurationEntry:
+        """Update fields on the singleton configuration entry with column-type coercion."""
         config_entry = self.get()
+        columns = ConfigurationEntry.__table__.columns
         for key, value in json_data.items():
-            setattr(config_entry, key, value)
+            if key in columns:
+                try:
+                    setattr(
+                        config_entry, key, coerce_column_value(columns[key], value)
+                    )
+                except (ValueError, TypeError):
+                    continue
+            elif hasattr(config_entry, key):
+                setattr(config_entry, key, value)
+            else:
+                logger.warning("ConfigurationEntry has no attribute '%s'", key)
         self._finish_write()
         return config_entry
+
+    def reset_defaults(
+        self, defaults: Optional[Dict[str, Any]] = None
+    ) -> ConfigurationEntry:
+        """Reset configurable options to defaults."""
+        target_defaults = (
+            defaults if defaults is not None else self.DEFAULT_CONFIGURATION
+        )
+        return self.update(target_defaults)
 
     def to_dict(self) -> Dict[str, Any]:
         """Serialize the singleton configuration entry columns into a dictionary."""

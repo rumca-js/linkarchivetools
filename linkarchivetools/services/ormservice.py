@@ -14,8 +14,23 @@ DbConnection API; sessions created through that path are owned by this service
 and write operations commit immediately to match the previous behavior.
 """
 
+from typing import Any
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
+
+
+def coerce_column_value(column: Any, value: Any) -> Any:
+    """Coerce a raw value to match the SQLAlchemy column type."""
+    col_type = str(column.type)
+    if "BOOLEAN" in col_type:
+        if isinstance(value, str):
+            return value.lower() in ("true", "1", "yes", "on", "t")
+        return bool(value)
+    if "INTEGER" in col_type:
+        return int(value)
+    if "FLOAT" in col_type:
+        return float(value)
+    return str(value) if value is not None else ""
 
 
 class OrmService:
