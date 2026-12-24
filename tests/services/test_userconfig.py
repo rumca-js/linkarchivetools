@@ -91,3 +91,57 @@ class UserConfigTest(DbTestCase):
             self.assertIsNotNone(default_config)
             self.assertEqual(default_config.username, UserConfigService.DEFAULT)
             self.assertEqual(configs.count(), 1)
+
+    def test_to_dict_update_and_coercion(self):
+        with self.open_session("input.db") as session:
+            configs = UserConfigService(session=session)
+            data = configs.to_dict()
+            self.assertEqual(data["username"], UserConfigService.DEFAULT)
+
+            updated = configs.update(
+                {
+                    "links_per_page": "40",
+                    "show_icons": "false",
+                    "entries_visit_alpha": "0.75",
+                    "unknown_field": "ignored",
+                }
+            )
+            self.assertEqual(updated.links_per_page, 40)
+            self.assertFalse(updated.show_icons)
+            self.assertAlmostEqual(updated.entries_visit_alpha, 0.75)
+
+    def test_style_type_presets_and_reset(self):
+        with self.open_session("input.db") as session:
+            configs = UserConfigService(session=session)
+
+            configs.set_display_style("style-light")
+            self.assertEqual(configs.get_display_style(), "style-light")
+            with self.assertRaises(ValueError):
+                configs.set_display_style("invalid-style")
+
+            configs.set_display_type("compact")
+            self.assertEqual(configs.get_display_type(), "compact")
+            with self.assertRaises(ValueError):
+                configs.set_display_type("invalid-type")
+
+            configs.apply_preset("search-engine")
+            self.assertEqual(configs.get_display_type(), "search-engine")
+            self.assertFalse(configs.get_default_config().show_icons)
+
+            configs.apply_preset("news")
+            self.assertEqual(configs.get_display_type(), "content-centric")
+
+            with self.assertRaises(ValueError):
+                configs.apply_preset("unknown-preset")
+
+            configs.reset_defaults()
+            self.assertEqual(configs.get_display_style(), "style-dark")
+            self.assertEqual(configs.get_display_type(), "gallery")
+            self.assertEqual(configs.get_default_config().links_per_page, 25)
+            self.assertEqual(configs.get_alphas(), (0.6, 0.4))
+
+    def test_user_scoped_methods_missing_user_raises(self):
+        with self.open_session("input.db") as session:
+            configs = UserConfigService(session=session)
+            with self.assertRaises(ValueError):
+                configs.to_dict(user_id=9999)
