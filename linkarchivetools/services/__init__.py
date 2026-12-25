@@ -22,3 +22,4 @@ from .entryvisits import *
 from .linkpolicy import *
 from .dataexport import *
 from .dataimport import *
+from .webtools import *
