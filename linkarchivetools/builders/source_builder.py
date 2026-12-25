@@ -18,7 +18,7 @@ from ..model.definitions import (
     SourcesTable,
 )
 from ..services.backgroundjobs import BackgroundJobService
-from ..services.sources import Sources
+from ..services.sourceservice import SourceService
 from .base_builder import BaseUrlBuilder
 
 logger = logging.getLogger(__name__)
@@ -46,7 +46,7 @@ class SourceBuilder(BaseUrlBuilder):
         """
         if (
             source_type
-            and str(source_type).strip().upper() == Sources.SOURCE_TYPE_EMAIL
+            and str(source_type).strip().upper() == SourceService.SOURCE_TYPE_EMAIL
         ):
             return True
         lowered = (url or "").strip().lower()
@@ -156,7 +156,7 @@ class SourceBuilder(BaseUrlBuilder):
         self,
         url: str,
         title: Optional[str] = None,
-        source_type: Optional[str] = Sources.SOURCE_TYPE_RSS,
+        source_type: Optional[str] = SourceService.SOURCE_TYPE_RSS,
         enabled: bool = True,
         auto_add_to_read_later: bool = False,
         auto_tag: Optional[str] = None,
@@ -253,7 +253,7 @@ class SourceBuilder(BaseUrlBuilder):
         self,
         url: str,
         title: Optional[str] = None,
-        source_type: Optional[str] = Sources.SOURCE_TYPE_RSS,
+        source_type: Optional[str] = SourceService.SOURCE_TYPE_RSS,
         enabled: bool = True,
         auto_add_to_read_later: bool = False,
         auto_tag: Optional[str] = None,

@@ -16,7 +16,7 @@ from linkarchivetools.services import (
     BlockEntryService,
     ConfigurationEntryService,
     EntryRulesService,
-    Sources,
+    SourceService,
 )
 
 from .dbtestcase import DbTestCase
@@ -80,7 +80,7 @@ class BuildersTest(DbTestCase):
             source = SourcesTable(
                 url="https://feed.example.com/rss",
                 title="Feed",
-                source_type=Sources.SOURCE_TYPE_RSS,
+                source_type=SourceService.SOURCE_TYPE_RSS,
                 enabled=True,
                 language="en",
                 age=12,
@@ -196,6 +196,6 @@ class BuildersTest(DbTestCase):
             # Non-web EMAIL source permitted
             allowed, reason = builder.can_build(
                 "imap://mail.example.com/INBOX",
-                source_type=Sources.SOURCE_TYPE_EMAIL,
+                source_type=SourceService.SOURCE_TYPE_EMAIL,
             )
             self.assertTrue(allowed, reason)

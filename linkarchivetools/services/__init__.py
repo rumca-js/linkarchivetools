@@ -4,7 +4,6 @@ Domain and table services.
 
 from .ormservice import OrmService
 from .entries import *
-from .sources import *
 from .applogging import *
 from .backgroundjobs import *
 from .configurationentry import *
@@ -23,3 +22,4 @@ from .linkpolicy import *
 from .dataexport import *
 from .dataimport import *
 from .webtools import *
+from .sourceservice import *

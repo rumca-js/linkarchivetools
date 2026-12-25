@@ -22,7 +22,7 @@ from linkarchivetools.utils.alchemysearch import (
 )
 from linkarchivetools.serializers import entry_to_json
 from linkarchivetools.services import (
-    Sources,
+    SourceService,
     SourceDataService,
 )
 from linkarchivetools.utils.reflected import (
@@ -294,7 +294,7 @@ class DbAnalyzer(object):
 
     def print_sources(self):
         with Session(self.engine) as session:
-            sources_controller = Sources(session=session)
+            sources_controller = SourceService(session=session)
             sd_controller = SourceDataService(session=session)
             for source in sources_controller.get_all():
                 text = f"Source:{source.id} {source.title}"

@@ -26,7 +26,8 @@ Provides classes and functions for link management programs.
   - services/ - ORM services and domain/table controllers
     - ormservice.py - base ORM service accepting a caller-owned SQLAlchemy Session
     - entries.py - link data query and persistence service
-    - sources.py - source repository service
+    - sourceservice.py - source CRUD, fetching, and batch refresh service (replaces sources.py)
+    - webtools.py - UrlWrapper unifying BaseUrl and RemoteUrl network operations
     - applogging.py - system log event service
     - backgroundjobs.py - asynchronous task queue service
     - configurationentry.py - system configuration record service
@@ -85,3 +86,7 @@ poetry run python -m linkarchivetools.dbanalyzer --db path/to/archive.db --summa
 ```bash
 poetry run python -m linkarchivetools.dbupdate --db path/to/archive.db --create-tables
 ```
+
+## Notes & Gotchas
+
+- `services/__init__.py` imports `dataimport.py`, which imports `builders` at module load time. Services imported by `builders` (such as `sourceservice.py`) must import `EntryBuilder`/`SourceBuilder` lazily inside methods to avoid circular imports.

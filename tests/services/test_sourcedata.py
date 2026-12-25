@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 
-from linkarchivetools.services import SourceDataService, Sources
+from linkarchivetools.services import SourceDataService, SourceService
 
 from ..dbtestcase import DbTestCase
 
@@ -13,7 +13,7 @@ class SourceDataTest(DbTestCase):
     def _create_source_and_service(
         self, session, source_url="https://google.com", source_properties=None
     ):
-        sources = Sources(session=session)
+        sources = SourceService(session=session)
         sources.truncate()
 
         source_id = sources.set(
@@ -31,7 +31,7 @@ class SourceDataTest(DbTestCase):
 
     def test_constructor(self):
         with self.open_session("input.db") as session:
-            sources = Sources(session=session)
+            sources = SourceService(session=session)
             sources.truncate()
 
             sc_controller = SourceDataService(session=session)

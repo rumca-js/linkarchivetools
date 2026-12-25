@@ -14,7 +14,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Session
 from linkarchivetools.model.definitions import create_tables
 from linkarchivetools.services import (
-    Sources,
+    SourceService,
     Entries,
 )
 from linkarchivetools.utils.reflected import (
@@ -408,12 +408,12 @@ def main():
             session.commit()
     if args.update_sources:
         with Session(update_controller.engine) as session:
-            sources_controller = Sources(session=session)
+            sources_controller = SourceService(session=session)
             sources_controller.update_all()
             session.commit()
     if args.process_sources:
         with Session(update_controller.engine) as session:
-            sources_controller = Sources(session=session)
+            sources_controller = SourceService(session=session)
             sources_controller.process_all()
             session.commit()
 
