@@ -23,3 +23,5 @@ from .dataexport import *
 from .dataimport import *
 from .webtools import *
 from .sourceservice import *
+from .schema import *
+from .database import *

@@ -1,5 +1,7 @@
 from datetime import datetime
+from sqlalchemy import select
 
+from linkarchivetools.model.definitions import ConfigurationEntry, LinkDataModel
 from linkarchivetools.services import Entries
 
 from ..dbtestcase import DbTestCase
@@ -115,3 +117,44 @@ class EntriesTest(DbTestCase):
             self.assertTrue(entries.exists("https://example.com"))
 
             entries.delete(entry_id)
+
+    def test_get_by_link_delete_entries_and_retention_filters(self):
+        self.create_db("input.db")
+        self.clean_out()
+
+        with self.open_session("input.db") as session:
+            entries = Entries(session=session)
+            id1 = entries.add({"link": "https://example.com/1", "permanent": True})
+            id2 = entries.add({"link": "https://example.com/2", "bookmarked": True})
+            id3 = entries.add({"link": "https://example.com/3", "page_rating_votes": 5})
+            id4 = entries.add(
+                {
+                    "link": "https://example.com/4",
+                    "permanent": False,
+                    "bookmarked": False,
+                    "page_rating_votes": 0,
+                }
+            )
+            session.commit()
+
+            found = entries.get_by_link("https://example.com/4")
+            self.assertIsNotNone(found)
+            self.assertEqual(found.id, id4)
+            self.assertIsNone(entries.get_by_link("https://example.com/missing"))
+
+            cfg = ConfigurationEntry(
+                allow_remove_permanent_entries=False,
+                allow_remove_bookmarked_entries=False,
+                allow_remove_votes_entries=False,
+                remove_entry_vote_threshold=0,
+            )
+            filtered = list(
+                session.scalars(
+                    Entries.apply_retention_filters(select(LinkDataModel), cfg)
+                )
+            )
+            self.assertEqual([e.id for e in filtered], [id4])
+
+            self.assertEqual(entries.delete_entries([]), 0)
+            self.assertEqual(entries.delete_entries([id1, id4]), 2)
+            self.assertEqual(entries.count(), 2)

@@ -1,7 +1,8 @@
 > Note: After a task is done, move it to the `DONE` section.
 
+ - fix tests
  - disable source, if has been inactive more than configured
- - move fixing tables from linkguerilla (with tests) update column default states
+ - move fixing tables from linkguerilla (with tests) update column default states - check if we have tests for that
 
 # Project Backlog and Architectural TODOs
  - can we have some code that enabled WAL mode, initializes table correctly?
@@ -10,7 +11,7 @@
 ## Service & ORM Migration
 
 - **Share business/domain services with `linkguerilla`:**
-  - [ ] Update `linkguerilla` to use the shared `linkarchivetools` services instead of implementing duplicate business/domain operations; retain direct mapped-class use where appropriate for application-specific queries.
+  - [ ] move jobs from linkguerilla
   - [ ] After consumers have migrated, deprecate reflection-based table access in business services; retain reflection utilities for import/export/backup/update operations on unknown or older schemas.
   - [ ] Audit external consumers before removing `DbConnection` or any reflected service API; remove only in a planned breaking release if compatibility requires it.
 
@@ -34,6 +35,7 @@
 
 # DONE
 
+- [x] move services from linkguerilla
 - [x] refactored `linkarchivetools/model` directory
 - [x] moved entrybuilder and sourcebuilder from linkguerilla
 - [x] removed BaseTable

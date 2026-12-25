@@ -15,6 +15,7 @@ class SchemaServiceTest(DbTestCase):
 
     def test_get_tables_and_columns(self):
         engine = self.create_engine("input.db")
+        # self.create_db("input.db")
         tables = SchemaService.get_tables(engine=engine)
         names = [t["name"] for t in tables]
         self.assertIn("linkdatamodel", names)

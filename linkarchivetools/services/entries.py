@@ -1,13 +1,17 @@
 from datetime import datetime
+from typing import Any, Iterable, Optional
+
 from sqlalchemy import delete as sa_delete, select
 from webtoolkit import BaseUrl
 
 from ..model.definitions import (
+    ConfigurationEntry,
     EntryCompactedTags,
     EntryTransitionHistory,
     EntryVisitHistory,
     LinkDataModel,
     ReadLater,
+    SocialData,
     SourcesTable,
 )
 from .ormservice import OrmService
@@ -125,6 +129,74 @@ class Entries(OrmService):
             for key, value in conditions.items():
                 stmt = stmt.where(getattr(LinkDataModel, key) == value)
         return list(self.session.scalars(stmt))
+
+    def get_by_link(self, link: str) -> Optional[LinkDataModel]:
+        """Return the first LinkDataModel matching ``link``, or None."""
+        return self.session.scalar(
+            select(LinkDataModel).where(LinkDataModel.link == link).limit(1)
+        )
+
+    def delete_entries(self, entry_ids: Iterable[int]) -> int:
+        """Batch-delete entries and their dependent rows, returning deleted count."""
+        id_list = list(entry_ids)
+        if not id_list:
+            return 0
+
+        self.session.execute(
+            sa_delete(SocialData).where(SocialData.entry_id.in_(id_list))
+        )
+        self.session.execute(
+            sa_delete(EntryVisitHistory).where(EntryVisitHistory.entry_id.in_(id_list))
+        )
+        self.session.execute(
+            sa_delete(EntryTransitionHistory).where(
+                EntryTransitionHistory.entry_from_id.in_(id_list)
+                | EntryTransitionHistory.entry_to_id.in_(id_list)
+            )
+        )
+        self.session.execute(
+            sa_delete(EntryCompactedTags).where(EntryCompactedTags.entry_id.in_(id_list))
+        )
+        self.session.execute(
+            sa_delete(ReadLater).where(ReadLater.entry_id.in_(id_list))
+        )
+        result = self.session.execute(
+            sa_delete(LinkDataModel).where(LinkDataModel.id.in_(id_list))
+        )
+        self._finish_write()
+        return result.rowcount or 0
+
+    @staticmethod
+    def apply_retention_filters(
+        stmt: Any, config: Optional[ConfigurationEntry]
+    ) -> Any:
+        """Apply ConfigurationEntry retention protection filters to a LinkDataModel query."""
+        if config is None:
+            return stmt
+
+        if not getattr(config, "allow_remove_permanent_entries", False):
+            stmt = stmt.where(
+                (LinkDataModel.permanent == False) | (LinkDataModel.permanent == None)
+            )
+
+        if not getattr(config, "allow_remove_bookmarked_entries", False):
+            stmt = stmt.where(
+                (LinkDataModel.bookmarked == False) | (LinkDataModel.bookmarked == None)
+            )
+
+        threshold = getattr(config, "remove_entry_vote_threshold", 0) or 0
+        if not getattr(config, "allow_remove_votes_entries", False):
+            stmt = stmt.where(
+                (LinkDataModel.page_rating_votes == None)
+                | (LinkDataModel.page_rating_votes <= threshold)
+            )
+        elif threshold > 0:
+            stmt = stmt.where(
+                (LinkDataModel.page_rating_votes == None)
+                | (LinkDataModel.page_rating_votes <= threshold)
+            )
+
+        return stmt
 
     def exists(self, link):
         return (

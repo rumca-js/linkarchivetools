@@ -97,38 +97,6 @@ def _get_outdated_sources(
     return list(session.execute(stmt).scalars().all())
 
 
-def _apply_retention_filters(stmt: Any, config: Optional[ConfigurationEntry]) -> Any:
-    """
-    Applies exclusion filters on entry queries based on ConfigurationEntry switches.
-    """
-    if config is None:
-        return stmt
-
-    if not getattr(config, "allow_remove_permanent_entries", False):
-        stmt = stmt.where(
-            (LinkDataModel.permanent == False) | (LinkDataModel.permanent == None)
-        )
-
-    if not getattr(config, "allow_remove_bookmarked_entries", False):
-        stmt = stmt.where(
-            (LinkDataModel.bookmarked == False) | (LinkDataModel.bookmarked == None)
-        )
-
-    threshold = getattr(config, "remove_entry_vote_threshold", 0) or 0
-    if not getattr(config, "allow_remove_votes_entries", False):
-        stmt = stmt.where(
-            (LinkDataModel.page_rating_votes == None)
-            | (LinkDataModel.page_rating_votes <= threshold)
-        )
-    elif threshold > 0:
-        stmt = stmt.where(
-            (LinkDataModel.page_rating_votes == None)
-            | (LinkDataModel.page_rating_votes <= threshold)
-        )
-
-    return stmt
-
-
 class SourceService(OrmService):
     """
     Service coordinating source CRUD, feed fetching, and background batch updates.
@@ -700,7 +668,7 @@ class SourceService(OrmService):
                 active_links.add(cleaned.rstrip("/"))
 
         stmt = select(LinkDataModel).where(LinkDataModel.source_id == source.id)
-        stmt = _apply_retention_filters(stmt, config)
+        stmt = Entries.apply_retention_filters(stmt, config)
         existing_entries = list(session.execute(stmt).scalars().all())
 
         to_remove_ids: List[int] = []
